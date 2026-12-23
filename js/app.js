@@ -156,8 +156,9 @@ $("loginForm").addEventListener("submit", async (e) => {
   try {
     await signInWithEmailAndPassword(auth, email, pass);
   } catch (err) {
-    showToast("Invalid email or password.", true);
-  } finally {
+  console.error("Login error:", err);
+  showToast(err.code || err.message, true);
+  } inally {
     btn.disabled = false;
     btn.textContent = "Sign In";
   }
