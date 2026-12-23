@@ -3,7 +3,7 @@
 export const OFFICE_NAME = "NEXA FINCARE";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyDAebpEFb8zurOv3jzVHFkIgJnaA--p7Kg",
+  apiKey: "AIzaSyDAebpEFb8zurOv3jzVHfkIgJnaA--p7Kg",
   authDomain: "dsa-loan-desk.firebaseapp.com",
   projectId: "dsa-loan-desk",
   storageBucket: "dsa-loan-desk.firebasestorage.app",
