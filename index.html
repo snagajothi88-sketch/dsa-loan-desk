@@ -283,14 +283,14 @@
       <input id="mName" type="text" placeholder="Customer Name" class="w-full border rounded-xl p-2.5 text-sm" />
       <input id="mPhone" type="tel" placeholder="10-digit Mobile Number" class="w-full border rounded-xl p-2.5 text-sm" />
       <select id="mLoanType" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50">
-        <option>Personal Loan</option>
-        <option>Purchase Loan</option>
-        <option>Housing Loan</option>
-        <option>Loan Against Property</option>
-        <option>Vacant Land Loan</option>
-        <option>Vehicle Loan</option>
+        <option>Personal Loan (PL)</option>
+        <option>Business / SME Loan</option>
         <option>Used Car Loan</option>
         <option>Commercial Vehicle Loan</option>
+        <option>Home Loan (HL)</option>
+        <option>Purchase Loan</option>
+        <option>Loan Against Property (LAP)</option>
+        <option>Loan Against Vacant Land</option>
       </select>
       <div class="grid grid-cols-2 gap-2">
         <input id="mAmount" type="number" placeholder="Amount (₹)" class="w-full border rounded-xl p-2.5 text-sm" />
@@ -316,14 +316,14 @@
         <div>
           <label class="text-xs font-semibold text-slate-600">Loan Type</label>
           <select id="cmLoanType" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-1">
-            <option>Personal Loan</option>
-            <option>Purchase Loan</option>
-            <option>Housing Loan</option>
-            <option>Loan Against Property</option>
-            <option>Vacant Land Loan</option>
-            <option>Vehicle Loan</option>
+            <option>Personal Loan (PL)</option>
+            <option>Business / SME Loan</option>
             <option>Used Car Loan</option>
             <option>Commercial Vehicle Loan</option>
+            <option>Home Loan (HL)</option>
+            <option>Purchase Loan</option>
+            <option>Loan Against Property (LAP)</option>
+            <option>Loan Against Vacant Land</option>
           </select>
         </div>
         <div>
@@ -344,6 +344,93 @@
     </div>
   </div>
 
+  <!-- Full Edit Lead (CRUD) Modal -->
+  <div id="editLeadModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
+    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg text-slate-900">Edit Lead &amp; Status</h3>
+        <button onclick="closeEditLeadModal()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
+      </div>
+      <input id="eLeadId" type="hidden" />
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Customer Name</label>
+          <input id="eName" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Mobile Number</label>
+          <input id="ePhone" type="tel" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Loan Type</label>
+          <select id="eLoanType" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-0.5">
+            <option>Personal Loan (PL)</option>
+            <option>Business / SME Loan</option>
+            <option>Used Car Loan</option>
+            <option>Commercial Vehicle Loan</option>
+            <option>Home Loan (HL)</option>
+            <option>Purchase Loan</option>
+            <option>Loan Against Property (LAP)</option>
+            <option>Loan Against Vacant Land</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Status</label>
+            <select id="eStatus" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-0.5">
+              <option>New</option>
+              <option>Not Answered</option>
+              <option>Interested</option>
+              <option>Decide Later</option>
+              <option>Future Requirement</option>
+              <option>Docs Received</option>
+              <option>Logged In</option>
+              <option>Sanctioned</option>
+              <option>Disbursed</option>
+              <option>Not Interested</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Next Follow-up</label>
+            <input id="eFollowup" type="date" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Amount (₹)</label>
+            <input id="eAmount" type="number" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Bank (optional)</label>
+            <input id="eBank" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Notes</label>
+          <textarea id="eNotes" rows="2" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5"></textarea>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="deleteLeadConfirm()" class="px-4 py-3 rounded-xl text-sm font-bold bg-rose-100 text-rose-700 active:scale-95">Delete</button>
+        <button onclick="saveEditedLead()" class="flex-1 bg-blue-700 text-white font-bold py-3 rounded-xl text-sm active:scale-95">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Language Picker Modal -->
+  <div id="langModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-4 space-y-3 shadow-xl text-center">
+      <h3 class="font-bold text-base text-slate-900">Send Checklist In / மொழி தேர்வு</h3>
+      <p id="langModalSubtitle" class="text-xs text-slate-500">Choose customer's preferred language:</p>
+      <div class="grid grid-cols-1 gap-2">
+        <button onclick="confirmWhatsAppDocs('EN')" class="w-full py-3 rounded-xl font-bold text-sm bg-blue-700 text-white active:scale-95">English Checklist</button>
+        <button onclick="confirmWhatsAppDocs('TA')" class="w-full py-3 rounded-xl font-bold text-sm bg-emerald-600 text-white active:scale-95">தமிழ் (Tamil Checklist)</button>
+        <button onclick="closeLangModal()" class="w-full py-2 rounded-xl font-semibold text-xs bg-slate-100 text-slate-700">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Toast Notification (replaces browser alert popups) -->
   <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-xs text-center"></div>
 
@@ -359,7 +446,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc,
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
       onSnapshot, query, orderBy, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -377,26 +464,231 @@
     let leads = [];
     let currentFilter = 'TODAY';
 
-    const DOC_CHECKLISTS = {
-      "Personal Loan": "PAN, Aadhaar, last 3 months payslips, 6 months bank statement PDF, latest Form 16 (or 2 yrs ITR for business).",
-      "Purchase Loan": "PAN, Aadhaar, dealer/shop quotation (proforma invoice), 6 months bank statement, income proof (payslips or ITR).",
-      "Housing Loan": "PAN, Aadhaar, income proof (3m payslips + 2y Form 16 / 2y ITR), 6–12m bank statement, sale agreement, parent docs, EC, approved plan & patta.",
-      "Loan Against Property": "PAN, Aadhaar, 12m bank statement, 2–3 yrs ITR with computation, existing loan statements, title deeds, EC, tax receipts & patta.",
-      "Vacant Land Loan": "PAN, Aadhaar, income proof, 6–12m bank statement, plot sale agreement, DTCP/CMDA approval (where applicable), EC, patta & FMB sketch.",
-      "Vehicle Loan": "PAN, Aadhaar, 3m payslips (or 2y ITR), 6m bank statement, dealer quotation/proforma invoice, address proof.",
-      "Used Car Loan": "PAN, Aadhaar, income proof, 6m bank statement, RC book copy, valid insurance copy, seller KYC / vehicle photos.",
-      "Commercial Vehicle Loan": "PAN, Aadhaar, driving license, 6–12m bank statement, existing vehicle RC (if any), permit/fitness/insurance, dealer quote or used RC."
+    const DOC_CHECKLISTS_EN = {
+      "Personal Loan (PL)": [
+        "1. Aadhaar Card",
+        "2. PAN Card",
+        "3. Photograph",
+        "4. Salary Slips – Last 6 Months",
+        "5. Salary Bank Account Statement – Last 1 Year",
+        "6. Personal Email ID",
+        "7. Official Email ID",
+        "8. Mobile Number",
+        "9. Reference Person's Contact Number",
+        "10. Company ID Card",
+        "11. Company Appointment Letter",
+        "12. Employment Vintage Proof"
+      ].join("\n"),
+      "Business / SME Loan": [
+        "1. Applicant Aadhaar Card",
+        "2. PAN Card",
+        "3. Photograph",
+        "4. Udyam Registration Certificate",
+        "5. GST Registration Certificate",
+        "6. GST Returns – Last 2 Years",
+        "7. Income Tax Returns (ITR) – Last 3 Years",
+        "8. Current Account Bank Statement",
+        "9. Savings Account Bank Statement"
+      ].join("\n"),
+      "Used Car Loan": [
+        "1. Applicant Aadhaar Card",
+        "2. PAN Card",
+        "3. Photographs – 2 Nos.",
+        "4. Bank Statement – Last 6 Months",
+        "5. Vehicle Registration Certificate (RC Book)",
+        "6. Business Proof"
+      ].join("\n"),
+      "Commercial Vehicle Loan": [
+        "1. Applicant Aadhaar Card",
+        "2. PAN Card",
+        "3. Photographs – 2 Nos.",
+        "4. Bank Statement – Last 6 Months",
+        "5. Own House Proof",
+        "6. Vehicle Registration Certificate (RC Book)"
+      ].join("\n"),
+      "Home Loan (HL)": [
+        "1. Applicant Aadhaar Card",
+        "2. PAN Card",
+        "3. Photographs – 2 Nos.",
+        "4. Bank Statement – Last 1 Year",
+        "5. Building Plan Approval",
+        "6. Property Documents",
+        "7. Chain Documents (Parent Documents)",
+        "8. Patta",
+        "9. FMS",
+        "10. Pathway Document",
+        "11. Encumbrance Certificate (EC) – From 01.01.1987 to Date",
+        "12. Business Proof / Salary Proof"
+      ].join("\n"),
+      "Purchase Loan": [
+        "1. Applicant Aadhaar Card",
+        "2. Co-applicant Aadhaar Card",
+        "3. Photographs",
+        "4. Seller's Aadhaar Card and PAN Card",
+        "5. Latest Property Tax Receipt",
+        "6. Business Proof",
+        "7. Seller's Property Documents",
+        "8. Bank Statement – Last 1 Year",
+        "9. Sale Agreement",
+        "10. Chain Documents (Parent Documents)",
+        "11. Patta",
+        "12. Field Measurement Book (FMB)",
+        "13. Encumbrance Certificate (EC) – From 01.01.1987 to Date"
+      ].join("\n"),
+      "Loan Against Property (LAP)": [
+        "1. Applicant Aadhaar Card",
+        "2. Co-applicant Aadhaar Card",
+        "3. Photographs – 2 Nos.",
+        "4. Latest Property Tax Receipt",
+        "5. Bank Statement – Last 1 Year",
+        "6. Udyam Registration Certificate",
+        "7. GST Registration Certificate",
+        "8. GST Returns – Last 2 Years",
+        "9. Income Tax Returns (ITR) – Last 2 Years",
+        "10. Property Documents",
+        "11. Chain Documents (Parent Documents)",
+        "12. Patta and FMB",
+        "13. Encumbrance Certificate (EC) – From 01.01.1987 to Date",
+        "14. Company ID Card",
+        "15. Appointment Letter",
+        "16. Salary Slips – Last 6 Months",
+        "17. Form 16"
+      ].join("\n"),
+      "Loan Against Vacant Land": [
+        "1. Applicant Aadhaar Card",
+        "2. Co-applicant Aadhaar Card",
+        "3. Photographs – 2 Nos.",
+        "4. Latest Property Tax Receipt",
+        "5. Vacant Land Documents",
+        "6. Chain Documents (Parent Documents)",
+        "7. Business Proof",
+        "8. GST Registration Certificate",
+        "9. GST Returns – Last 2 Years",
+        "10. Income Tax Returns (ITR) – Last 2 Years",
+        "11. Patta",
+        "12. Field Measurement Book (FMB)",
+        "13. Encumbrance Certificate (EC) – From 01.01.1981 to Date",
+        "14. Pathway Document"
+      ].join("\n")
+    };
+
+    const DOC_CHECKLISTS_TA = {
+      "Personal Loan (PL)": [
+        "1. ஆதார் அட்டை (Aadhaar Card)",
+        "2. பான் அட்டை (PAN Card)",
+        "3. பாஸ்போர்ட் அளவு புகைப்படம்",
+        "4. கடந்த 6 மாத சம்பள ரசீதுகள் (Salary Slips)",
+        "5. கடந்த 1 வருட சம்பள வங்கி கணக்கு அறிக்கை (Bank Statement)",
+        "6. தனிப்பட்ட மின்னஞ்சல் முகவரி (Personal Email ID)",
+        "7. அலுவலக மின்னஞ்சல் முகவரி (Official Email ID)",
+        "8. கைபேசி எண் (Mobile Number)",
+        "9. பரிந்துரையாளர் தொடர்பு எண் (Reference Number)",
+        "10. நிறுவன அடையாள அட்டை (Company ID Card)",
+        "11. பணி நியமனக் கடிதம் (Appointment Letter)",
+        "12. பணி அனுபவச் சான்று (Employment Vintage Proof)"
+      ].join("\n"),
+      "Business / SME Loan": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. பான் அட்டை (PAN Card)",
+        "3. புகைப்படம்",
+        "4. உதயம் பதிவுச் சான்றிதழ் (Udyam Certificate)",
+        "5. ஜி.எஸ்.டி பதிவுச் சான்றிதழ் (GST Certificate)",
+        "6. கடந்த 2 வருட ஜி.எஸ்.டி ரிட்டன்ஸ் (GST Returns)",
+        "7. கடந்த 3 வருட வருமான வரி கணக்கு (ITR)",
+        "8. நடப்பு கணக்கு வங்கி அறிக்கை (Current A/c Statement)",
+        "9. சேமிப்பு கணக்கு வங்கி அறிக்கை (Savings A/c Statement)"
+      ].join("\n"),
+      "Used Car Loan": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. பான் அட்டை (PAN Card)",
+        "3. புகைப்படங்கள் – 2",
+        "4. கடந்த 6 மாத வங்கி கணக்கு அறிக்கை",
+        "5. வாகனப் பதிவுச் சான்றிதழ் (RC Book)",
+        "6. தொழில் சான்று (Business Proof)"
+      ].join("\n"),
+      "Commercial Vehicle Loan": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. பான் அட்டை (PAN Card)",
+        "3. புகைப்படங்கள் – 2",
+        "4. கடந்த 6 மாத வங்கி கணக்கு அறிக்கை",
+        "5. சொந்த வீடு சான்று (Own House Proof)",
+        "6. வாகனப் பதிவுச் சான்றிதழ் (RC Book)"
+      ].join("\n"),
+      "Home Loan (HL)": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. பான் அட்டை (PAN Card)",
+        "3. புகைப்படங்கள் – 2",
+        "4. கடந்த 1 வருட வங்கி கணக்கு அறிக்கை",
+        "5. கட்டிட வரைபட அனுமதி (Building Plan Approval)",
+        "6. சொத்து ஆவணங்கள் (Property Documents)",
+        "7. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
+        "8. பட்டா (Patta)",
+        "9. எப்.எம்.எஸ் / எப்.எம்.பி (FMS)",
+        "10. பாதை ஆவணம் (Pathway Document)",
+        "11. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1987 முதல் இன்று வரை",
+        "12. தொழில் சான்று / சம்பளச் சான்று"
+      ].join("\n"),
+      "Purchase Loan": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. இணை விண்ணப்பதாரர் ஆதார் அட்டை",
+        "3. புகைப்படங்கள்",
+        "4. விற்பனையாளர் ஆதார் மற்றும் பான் அட்டை",
+        "5. சமீபத்திய சொத்து வரி ரசீது",
+        "6. தொழில் சான்று (Business Proof)",
+        "7. விற்பனையாளர் சொத்து ஆவணங்கள்",
+        "8. கடந்த 1 வருட வங்கி கணக்கு அறிக்கை",
+        "9. விற்பனை ஒப்பந்தம் (Sale Agreement)",
+        "10. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
+        "11. பட்டா (Patta)",
+        "12. நில அளவை புத்தகம் (FMB)",
+        "13. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1987 முதல் இன்று வரை"
+      ].join("\n"),
+      "Loan Against Property (LAP)": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. இணை விண்ணப்பதாரர் ஆதார் அட்டை",
+        "3. புகைப்படங்கள் – 2",
+        "4. சமீபத்திய சொத்து வரி ரசீது",
+        "5. கடந்த 1 வருட வங்கி கணக்கு அறிக்கை",
+        "6. உதயம் பதிவுச் சான்றிதழ் (Udyam Certificate)",
+        "7. ஜி.எஸ்.டி பதிவுச் சான்றிதழ் (GST Certificate)",
+        "8. கடந்த 2 வருட ஜி.எஸ்.டி ரிட்டன்ஸ் (GST Returns)",
+        "9. கடந்த 2 வருட வருமான வரி கணக்கு (ITR)",
+        "10. சொத்து ஆவணங்கள் (Property Documents)",
+        "11. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
+        "12. பட்டா மற்றும் எப்.எம்.பி (Patta & FMB)",
+        "13. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1987 முதல் இன்று வரை",
+        "14. நிறுவன அடையாள அட்டை (Company ID Card)",
+        "15. பணி நியமனக் கடிதம் (Appointment Letter)",
+        "16. கடந்த 6 மாத சம்பள ரசீதுகள் (Salary Slips)",
+        "17. படிவம் 16 (Form 16)"
+      ].join("\n"),
+      "Loan Against Vacant Land": [
+        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
+        "2. இணை விண்ணப்பதாரர் ஆதார் அட்டை",
+        "3. புகைப்படங்கள் – 2",
+        "4. சமீபத்திய சொத்து வரி ரசீது",
+        "5. காலி மனை ஆவணங்கள் (Vacant Land Documents)",
+        "6. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
+        "7. தொழில் சான்று (Business Proof)",
+        "8. ஜி.எஸ்.டி பதிவுச் சான்றிதழ் (GST Certificate)",
+        "9. கடந்த 2 வருட ஜி.எஸ்.டி ரிட்டன்ஸ் (GST Returns)",
+        "10. கடந்த 2 வருட வருமான வரி கணக்கு (ITR)",
+        "11. பட்டா (Patta)",
+        "12. நில அளவை புத்தகம் (FMB)",
+        "13. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1981 முதல் இன்று வரை",
+        "14. பாதை ஆவணம் (Pathway Document)"
+      ].join("\n")
     };
 
     const LOAN_PRESETS = {
-      "Personal Loan": { amt: 300000, rate: 14, months: 36 },
-      "Purchase Loan": { amt: 150000, rate: 13.5, months: 24 },
-      "Housing Loan": { amt: 2500000, rate: 9.0, months: 240 },
-      "Loan Against Property": { amt: 1500000, rate: 11.0, months: 120 },
-      "Vacant Land Loan": { amt: 1000000, rate: 10.5, months: 120 },
-      "Vehicle Loan": { amt: 700000, rate: 9.5, months: 60 },
+      "Personal Loan (PL)": { amt: 300000, rate: 14, months: 36 },
+      "Business / SME Loan": { amt: 500000, rate: 15, months: 36 },
       "Used Car Loan": { amt: 400000, rate: 14.5, months: 48 },
-      "Commercial Vehicle Loan": { amt: 1200000, rate: 13.5, months: 60 }
+      "Commercial Vehicle Loan": { amt: 1200000, rate: 13.5, months: 60 },
+      "Home Loan (HL)": { amt: 2500000, rate: 9.0, months: 240 },
+      "Purchase Loan": { amt: 1500000, rate: 10.5, months: 120 },
+      "Loan Against Property (LAP)": { amt: 1500000, rate: 11.0, months: 120 },
+      "Loan Against Vacant Land": { amt: 1000000, rate: 10.5, months: 120 }
     };
 
     const todayStr = () => new Date().toISOString().split('T')[0];
@@ -492,7 +784,7 @@
             <div>
               <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
                 <span>${l.name}</span>
-                <button onclick="renameLead('${l.id}')" class="text-xs font-normal text-blue-600 underline">Edit</button>
+                <button onclick="openEditLeadModal('${l.id}')" class="text-xs font-normal text-blue-600 underline">Edit</button>
               </h3>
               <p class="text-xs font-semibold text-blue-700">${l.loanType} • ${formatINR(l.amount)} ${l.bank ? '• ' + l.bank : ''}</p>
               <p class="text-xs text-slate-500 mt-0.5">${l.notes || 'No notes yet'}</p>
@@ -689,18 +981,96 @@
       });
     };
 
+    window.openEditLeadModal = function(id) {
+      const l = leads.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById("eLeadId").value = l.id;
+      document.getElementById("eName").value = l.name || "";
+      document.getElementById("ePhone").value = cleanPhone(l.phone);
+      document.getElementById("eLoanType").value = l.loanType || "Personal Loan (PL)";
+      document.getElementById("eStatus").value = l.status || "New";
+      document.getElementById("eFollowup").value = l.nextFollowup || todayStr();
+      document.getElementById("eAmount").value = l.amount || 0;
+      document.getElementById("eBank").value = l.bank || "";
+      document.getElementById("eNotes").value = l.notes || "";
+      document.getElementById("editLeadModal").classList.remove("hidden");
+    };
+
+    window.closeEditLeadModal = () => document.getElementById("editLeadModal").classList.add("hidden");
+
+    window.saveEditedLead = async function() {
+      const id = document.getElementById("eLeadId").value;
+      const name = document.getElementById("eName").value.trim();
+      const phone = cleanPhone(document.getElementById("ePhone").value);
+      if (!name || phone.length < 10) return showToast("Enter a valid name and 10-digit mobile number.");
+
+      const status = document.getElementById("eStatus").value;
+      const patch = {
+        name,
+        phone,
+        loanType: document.getElementById("eLoanType").value,
+        status,
+        nextFollowup: document.getElementById("eFollowup").value || "",
+        amount: Number(document.getElementById("eAmount").value) || 0,
+        bank: document.getElementById("eBank").value.trim(),
+        notes: document.getElementById("eNotes").value.trim(),
+        dnd: status === "Closed"
+      };
+      await updateLead(id, patch);
+      closeEditLeadModal();
+      showToast("Lead updated");
+    };
+
+    window.deleteLeadConfirm = async function() {
+      const id = document.getElementById("eLeadId").value;
+      if (!id) return;
+      if (isConfigured && db) {
+        await deleteDoc(doc(db, "dsa_leads", id));
+      } else {
+        leads = leads.filter(x => x.id !== id);
+        persistLocal();
+      }
+      closeEditLeadModal();
+      showToast("Lead deleted");
+    };
+
+    let pendingWhatsAppLeadId = null;
+
     window.sendWhatsApp = function(id, mode) {
       const l = leads.find(x => x.id === id);
       if (!l) return;
+      if (mode === "DOCS") {
+        pendingWhatsAppLeadId = id;
+        document.getElementById("langModalSubtitle").textContent = `${l.loanType} — choose language:`;
+        document.getElementById("langModal").classList.remove("hidden");
+        return;
+      }
       const phone = "91" + cleanPhone(l.phone);
       let text = "";
-      if (mode === "DOCS") {
-        text = `Vanakkam ${l.name},\n\nThank you for speaking with us regarding your *${l.loanType}* (${formatINR(l.amount)}).\n\nPlease share these documents to start processing:\n${DOC_CHECKLISTS[l.loanType] || DOC_CHECKLISTS["Personal Loan"]}`;
-      } else if (mode === "REMINDER") {
+      if (mode === "REMINDER") {
         text = `Vanakkam ${l.name}, gentle reminder to share your pending documents for your *${l.loanType}* file so we can submit it to the bank quickly.`;
       } else {
         text = `Vanakkam ${l.name}, I tried reaching you regarding your *${l.loanType}* enquiry. Please let me know a convenient time to call you back.`;
       }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    window.closeLangModal = function() {
+      document.getElementById("langModal").classList.add("hidden");
+      pendingWhatsAppLeadId = null;
+    };
+
+    window.confirmWhatsAppDocs = function(lang) {
+      const l = leads.find(x => x.id === pendingWhatsAppLeadId);
+      closeLangModal();
+      if (!l) return;
+      const phone = "91" + cleanPhone(l.phone);
+      const list = lang === "TA"
+        ? (DOC_CHECKLISTS_TA[l.loanType] || DOC_CHECKLISTS_TA["Personal Loan (PL)"])
+        : (DOC_CHECKLISTS_EN[l.loanType] || DOC_CHECKLISTS_EN["Personal Loan (PL)"]);
+      const text = lang === "TA"
+        ? `வணக்கம் ${l.name},\n\nஉங்கள் *${l.loanType}* (${formatINR(l.amount)}) விண்ணப்பத்திற்கு தேவையான ஆவணங்கள்:\n\n${list}\n\nஇவற்றை எங்களுக்கு அனுப்பினால் உடனே வங்கியில் பரிசீலனை தொடங்கலாம்.`
+        : `Vanakkam ${l.name},\n\nThank you for speaking with us regarding your *${l.loanType}* (${formatINR(l.amount)}).\n\nPlease share these documents to start processing:\n\n${list}`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
     };
 
