@@ -41,6 +41,7 @@
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
         <button onclick="setFilter('TODAY')" data-filter="TODAY" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-blue-700 text-white">Today / Due</button>
         <button onclick="setFilter('NEW')" data-filter="NEW" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">New</button>
+        <button onclick="setFilter('NOT_ANSWERED')" data-filter="NOT_ANSWERED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Not Answered</button>
         <button onclick="setFilter('INTERESTED')" data-filter="INTERESTED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Interested</button>
         <button onclick="setFilter('DECIDE')" data-filter="DECIDE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Decide Later</button>
         <button onclick="setFilter('FUTURE')" data-filter="FUTURE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Future Req</button>
@@ -300,6 +301,52 @@
     </div>
   </div>
 
+
+  <!-- Custom Styled Action Modal (replaces all browser prompt/alert popups) -->
+  <div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h3 id="cmTitle" class="font-bold text-base text-slate-900">Edit</h3>
+        <button onclick="closeCustomModal()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
+      </div>
+      <p id="cmSubtitle" class="text-xs text-slate-500 hidden"></p>
+
+      <!-- Optional Loan Details (shown when clicking Interested) -->
+      <div id="cmLoanFields" class="hidden space-y-2.5">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Loan Type</label>
+          <select id="cmLoanType" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-1">
+            <option>Personal Loan</option>
+            <option>Purchase Loan</option>
+            <option>Housing Loan</option>
+            <option>Loan Against Property</option>
+            <option>Vacant Land Loan</option>
+            <option>Vehicle Loan</option>
+            <option>Used Car Loan</option>
+            <option>Commercial Vehicle Loan</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Loan Amount Required (₹)</label>
+          <input id="cmLoanAmount" type="number" placeholder="e.g., 500000" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm font-semibold mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <div id="cmInputWrap">
+        <label id="cmInputLabel" class="text-xs font-semibold text-slate-600 hidden"></label>
+        <input id="cmInput" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Cancel</button>
+        <button id="cmSaveBtn" onclick="confirmCustomModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-700 text-white active:scale-95">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification (replaces browser alert popups) -->
+  <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-xs text-center"></div>
+
   <!-- Bottom Navigation Bar -->
   <nav class="fixed bottom-0 left-0 right-0 bg-white border-t grid grid-cols-4 text-center z-30 shadow-lg">
     <button onclick="switchTab('calls')" id="nav-calls" class="tab-active py-2.5 text-xs font-bold">Calls</button>
@@ -423,6 +470,7 @@
             && (!l.nextFollowup || l.nextFollowup <= today);
         }
         if (currentFilter === "NEW") return l.status === "New";
+        if (currentFilter === "NOT_ANSWERED") return l.status === "Not Answered";
         if (currentFilter === "INTERESTED") return l.status === "Interested";
         if (currentFilter === "DECIDE") return l.status === "Decide Later";
         if (currentFilter === "FUTURE") return l.status === "Future Requirement";
@@ -471,11 +519,12 @@
           </div>
 
           <!-- Call Outcome Row -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
             <button onclick="setOutcome('${l.id}', 'Interested', 1)" class="bg-emerald-600 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Interested</button>
+            <button onclick="setOutcome('${l.id}', 'Not Answered', 1)" class="bg-slate-600 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Not Answered</button>
             <button onclick="setOutcome('${l.id}', 'Decide Later', 3)" class="bg-amber-400 text-amber-950 font-bold py-2 rounded-lg text-[11px] active:scale-95">Decide Later (3d)</button>
             <button onclick="setOutcome('${l.id}', 'Future Requirement', 30)" class="bg-sky-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Future Req (30d)</button>
-            <button onclick="setOutcome('${l.id}', 'Not Interested', 0)" class="bg-rose-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Not Interested</button>
+            <button onclick="setOutcome('${l.id}', 'Not Interested', 0)" class="col-span-2 sm:col-span-1 bg-rose-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Not Interested</button>
           </div>
 
           <!-- Pipeline Row -->
@@ -510,30 +559,134 @@
       }
     };
 
-    window.renameLead = async function(id) {
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    let customModalCallback = null;
+
+    function openCustomModal({ title, subtitle = "", value = "", placeholder = "", inputLabel = "", showLoanFields = false, loanType = "Personal Loan", loanAmount = "", onConfirm }) {
+      document.getElementById("cmTitle").textContent = title;
+      const subEl = document.getElementById("cmSubtitle");
+      if (subtitle) {
+        subEl.textContent = subtitle;
+        subEl.classList.remove("hidden");
+      } else {
+        subEl.classList.add("hidden");
+      }
+
+      const loanBox = document.getElementById("cmLoanFields");
+      if (showLoanFields) {
+        loanBox.classList.remove("hidden");
+        document.getElementById("cmLoanType").value = loanType || "Personal Loan";
+        document.getElementById("cmLoanAmount").value = loanAmount || "";
+      } else {
+        loanBox.classList.add("hidden");
+      }
+
+      const lblEl = document.getElementById("cmInputLabel");
+      if (inputLabel) {
+        lblEl.textContent = inputLabel;
+        lblEl.classList.remove("hidden");
+      } else {
+        lblEl.classList.add("hidden");
+      }
+
+      const inp = document.getElementById("cmInput");
+      inp.value = value;
+      inp.placeholder = placeholder;
+      customModalCallback = onConfirm;
+      document.getElementById("customModal").classList.remove("hidden");
+      setTimeout(() => (showLoanFields ? document.getElementById("cmLoanAmount").focus() : inp.focus()), 50);
+    }
+
+    window.closeCustomModal = function() {
+      document.getElementById("customModal").classList.add("hidden");
+      customModalCallback = null;
+    };
+
+    window.confirmCustomModal = async function() {
+      const val = document.getElementById("cmInput").value;
+      const loanType = document.getElementById("cmLoanType").value;
+      const loanAmount = Number(document.getElementById("cmLoanAmount").value) || 0;
+      const cb = customModalCallback;
+      closeCustomModal();
+      if (cb) await cb({ val, loanType, loanAmount });
+    };
+
+    window.renameLead = function(id) {
       const l = leads.find(x => x.id === id);
       if (!l) return;
-      const newName = prompt("Edit Customer Name:", l.name);
-      if (newName && newName.trim() !== "") {
-        await updateLead(id, { name: newName.trim() });
-      }
+      openCustomModal({
+        title: "Edit Customer Name",
+        value: l.name,
+        placeholder: "Enter customer name",
+        onConfirm: async ({ val }) => {
+          if (val && val.trim() !== "") {
+            await updateLead(id, { name: val.trim() });
+            showToast("Name updated");
+          }
+        }
+      });
     };
 
     window.setOutcome = async function(id, status, daysAhead) {
+      const l = leads.find(x => x.id === id);
       if (status === "Not Interested") {
         await updateLead(id, { status: "Not Interested", nextFollowup: "" });
+        showToast("Marked Not Interested");
         return;
       }
-      const notePrompt = prompt(`${status} — optional note (leave blank to skip):`, "");
-      const patch = {
-        status,
-        nextFollowup: addDays(daysAhead)
-      };
-      if (notePrompt && notePrompt.trim() !== "") {
-        const l = leads.find(x => x.id === id);
-        patch.notes = l && l.notes ? `${l.notes} | ${notePrompt.trim()}` : notePrompt.trim();
+      if (status === "Not Answered") {
+        const attempts = ((l && l.attemptCount) || 0) + 1;
+        await updateLead(id, { status: "Not Answered", attemptCount: attempts, nextFollowup: addDays(daysAhead) });
+        showToast(`Not Answered (Attempt #${attempts})`);
+        return;
       }
-      await updateLead(id, patch);
+      if (status === "Interested") {
+        openCustomModal({
+          title: "Interested — Loan Details",
+          subtitle: "Select the loan type & required amount:",
+          showLoanFields: true,
+          loanType: (l && l.loanType) || "Personal Loan",
+          loanAmount: (l && l.amount) ? l.amount : "",
+          inputLabel: "Optional Note",
+          value: "",
+          placeholder: "e.g., Salaried ₹35k, send docs list",
+          onConfirm: async ({ val, loanType, loanAmount }) => {
+            const patch = {
+              status: "Interested",
+              loanType,
+              amount: loanAmount,
+              nextFollowup: addDays(daysAhead)
+            };
+            if (val && val.trim() !== "") {
+              patch.notes = l && l.notes ? `${l.notes} | ${val.trim()}` : val.trim();
+            }
+            await updateLead(id, patch);
+            showToast("Saved as Interested");
+          }
+        });
+        return;
+      }
+      openCustomModal({
+        title: status,
+        subtitle: "Optional note (leave blank to skip):",
+        value: "",
+        placeholder: "e.g., Asked to call after 5 PM",
+        onConfirm: async ({ val }) => {
+          const patch = { status, nextFollowup: addDays(daysAhead) };
+          if (val && val.trim() !== "") {
+            patch.notes = l && l.notes ? `${l.notes} | ${val.trim()}` : val.trim();
+          }
+          await updateLead(id, patch);
+          showToast(`Marked as ${status}`);
+        }
+      });
     };
 
     window.sendWhatsApp = function(id, mode) {
@@ -558,8 +711,8 @@
     window.saveNewLead = async function() {
       const name = document.getElementById("mName").value.trim();
       const phone = cleanPhone(document.getElementById("mPhone").value);
-      if (!name || phone.length < 10) return alert("Enter a valid name and 10-digit phone number.");
-      if (leads.some(l => cleanPhone(l.phone) === phone)) return alert("Duplicate! This mobile number already exists.");
+      if (!name || phone.length < 10) return showToast("Enter a valid name and 10-digit phone number.");
+      if (leads.some(l => cleanPhone(l.phone) === phone)) return showToast("Duplicate! This mobile number already exists.");
 
       const payload = {
         name, phone,
@@ -661,6 +814,7 @@
     function renderReport() {
       const total = leads.length;
       const interested = leads.filter(l => l.status === "Interested").length;
+      const notAnswered = leads.filter(l => l.status === "Not Answered").length;
       const decideLater = leads.filter(l => l.status === "Decide Later").length;
       const futureReq = leads.filter(l => l.status === "Future Requirement").length;
       const docs = leads.filter(l => l.status === "Docs Received").length;
@@ -671,6 +825,7 @@
       document.getElementById("reportCards").innerHTML = `
         <div class="bg-slate-50 border rounded-xl p-3"><p class="text-xs text-slate-600">Total Leads</p><p class="text-2xl font-extrabold">${total}</p></div>
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-xs text-emerald-800">Interested</p><p class="text-2xl font-extrabold text-emerald-900">${interested}</p></div>
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-3"><p class="text-xs text-slate-700">Not Answered</p><p class="text-2xl font-extrabold text-slate-900">${notAnswered}</p></div>
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><p class="text-xs text-amber-800">Decide Later</p><p class="text-2xl font-extrabold text-amber-900">${decideLater}</p></div>
         <div class="bg-sky-50 border border-sky-200 rounded-xl p-3"><p class="text-xs text-sky-800">Future Req</p><p class="text-2xl font-extrabold text-sky-900">${futureReq}</p></div>
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-xs text-emerald-800">Docs Received</p><p class="text-2xl font-extrabold text-emerald-900">${docs}</p></div>
