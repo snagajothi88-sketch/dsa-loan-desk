@@ -1,0 +1,39 @@
+DSA LOAN DESK — COMPLETE SETUP GUIDE
+====================================
+
+Files included in this package:
+1. index.html      -> Complete app (Calls, 8 loan types, WhatsApp checklists, EMI/Paisa/FOIR, Guide, Report, Bulk Excel/CSV Upload, Firestore sync)
+2. manifest.json   -> App icon & install settings for Android / iPhone / Windows
+3. sw.js           -> Service worker so it installs & loads fast like a native app
+
+STEP 1: SET UP FIREBASE FIRESTORE (Free Cloud Sync)
+1. Go to https://console.firebase.google.com/ and create a new project.
+2. Click Build -> Firestore Database -> Create Database.
+   (Start in Test Mode for quick setup; later lock it down with Firebase Auth & rules.)
+3. Go to Project Settings -> General -> Your apps -> click Web (</>) icon.
+4. Register the app and copy the firebaseConfig object.
+
+STEP 2: PASTE YOUR FIREBASE CONFIG
+1. Open index.html in Notepad / VS Code.
+2. Find `const firebaseConfig = { ... };`.
+3. Replace YOUR_API_KEY, YOUR_PROJECT_ID, etc. with your actual values.
+4. Save index.html.
+(Note: Even before pasting config, the app works in Local Mode with a demo lead.)
+
+STEP 3: HOST IT FREE (REQUIRED FOR INSTALLABLE APP)
+1. Go to https://app.netlify.com/drop (no coding needed).
+2. Drag and drop the folder containing index.html, manifest.json, and sw.js.
+   (You can also use GitHub Pages or Cloudflare Pages.)
+3. Copy the HTTPS link it gives you.
+
+STEP 4: INSTALL AS AN APP ON HER DEVICES
+- Android Phone: Open link in Chrome -> tap 3 dots -> "Install app" (or "Add to Home screen").
+- iPhone / iPad: Open link in Safari -> Share icon -> "Add to Home Screen".
+- Windows Laptop: Open link in Chrome/Edge -> click Install icon in address bar -> pin to Taskbar/Desktop.
+
+STEP 5: BULK UPLOAD LEADS FROM YOUR LAPTOP
+1. Open the app -> tap "Report" tab.
+2. Click "Sample Excel" to download the template (optional).
+3. Select your .xlsx, .xls, or .csv file.
+4. Check the preview (New Leads / Duplicates Skipped / Invalid Numbers).
+5. Click "Upload New Leads to Cloud" — leads sync instantly to her phone & laptop.
