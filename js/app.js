@@ -158,7 +158,7 @@ $("loginForm").addEventListener("submit", async (e) => {
   } catch (err) {
   console.error("Login error:", err);
   showToast(err.code || err.message, true);
-  } inally {
+  } finally {
     btn.disabled = false;
     btn.textContent = "Sign In";
   }
