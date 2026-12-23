@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
     .tab-active { color: #1d4ed8; border-top: 3px solid #1d4ed8; background: #eff6ff; }
@@ -50,7 +51,7 @@
       <details class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
         <summary class="font-semibold text-amber-900 cursor-pointer">What to Say (Quick Script / பதில் குறிப்பு)</summary>
         <div class="mt-2 space-y-1.5 text-amber-950">
-          <p><strong>Opening:</strong> "Vanakkam Sir/Madam, I am calling regarding your loan requirement. Are you looking for a fresh loan or top-up?"</p>
+          <p><strong>Opening:</strong> "Vanakkam Sir/Madam!Naan Nexa Fincare-la irundhu pesuren. Naanga Personal Loan, Home Loan, Property Loan pondra palveru vagaiyaana loan services provide pannittu irukkom.Ungalukku tharpozhudhu edhavadhu loan requirement irukka, Sir/Madam? Appadi irundhaal, ungaloda requirement-ku suitable-aana loan options, eligibility, interest rate matrum loan process pathi naanga guide panrom" </p>
           <p><strong>"Rate is high":</strong> "Bank rates are Reducing Balance (வட்டி குறையும்). I can check the lowest option for your CIBIL score."</p>
           <p><strong>"Send details on WhatsApp":</strong> "Sure! Before sending, may I note your approximate monthly income &amp; existing EMI so I send exact eligibility?"</p>
         </div>
@@ -62,7 +63,6 @@
 
     <!-- ==================== TAB 2: EMI, PAISA & FOIR ==================== -->
     <section id="tab-emi" class="hidden space-y-4">
-      <!-- Quick Loan Type Preset Selector -->
       <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
         <h2 class="font-bold text-base">EMI &amp; Paisa (வட்டி) Calculator</h2>
         <select id="calcLoanType" onchange="applyLoanPreset()" class="w-full border rounded-xl p-2.5 text-sm font-medium bg-slate-50">
@@ -91,7 +91,6 @@
           </div>
         </div>
 
-        <!-- Output Card -->
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 grid grid-cols-3 text-center gap-2">
           <div>
             <p class="text-[11px] text-slate-600">Monthly EMI</p>
@@ -107,7 +106,6 @@
           </div>
         </div>
 
-        <!-- Paisa Conversion Highlight -->
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between text-sm">
           <div>
             <p class="text-xs text-emerald-800 font-semibold">Equivalent Paisa (வட்டி / ₹100 / month)</p>
@@ -118,7 +116,6 @@
           </button>
         </div>
 
-        <!-- Toggle Schedule -->
         <button onclick="toggleSchedule()" class="w-full py-2.5 bg-slate-800 text-white rounded-xl text-sm font-semibold">
           Show / Hide Monthly EMI Schedule
         </button>
@@ -138,7 +135,6 @@
         </div>
       </div>
 
-      <!-- Paisa & Flat vs Reducing Quick Converter -->
       <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
         <h3 class="font-bold text-base">Interest Rate ↔ Paisa &amp; Flat Converter</h3>
         <div class="grid grid-cols-2 gap-3">
@@ -161,7 +157,6 @@
         </div>
       </div>
 
-      <!-- FOIR Eligibility Pre-Screener -->
       <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
         <h3 class="font-bold text-base">Quick Eligibility Check (FOIR)</h3>
         <div class="grid grid-cols-2 gap-3">
@@ -223,7 +218,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: REPORT & BULK UPLOAD ==================== -->
+    <!-- ==================== TAB 4: REPORT, EXCEL & OCR UPLOAD ==================== -->
     <section id="tab-report" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm">
         <h2 class="font-bold text-base mb-3">Summary Report</h2>
@@ -233,12 +228,12 @@
         </button>
       </div>
 
-      <!-- Bulk Upload Box -->
+      <!-- Bulk Excel / CSV Upload -->
       <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3 border border-blue-100">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="font-bold text-base">Bulk Upload Leads (Admin / Laptop)</h3>
-            <p class="text-xs text-slate-500">Upload .xlsx, .xls, or .csv — auto-cleans phone &amp; skips duplicates.</p>
+            <h3 class="font-bold text-base">Bulk Upload Leads (Excel / CSV)</h3>
+            <p class="text-xs text-slate-500">Supports Lead Master columns (Unique ID, Lead Date, Customer Name, Contact No, Location, Area).</p>
           </div>
           <button onclick="downloadSampleTemplate()" class="text-xs font-bold text-blue-700 underline shrink-0">
             Sample Excel
@@ -247,15 +242,29 @@
 
         <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="previewBulkFile(event)"
           class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-
-        <div id="bulkPreviewBox" class="hidden bg-slate-50 border rounded-xl p-3 text-xs space-y-2">
-          <div id="bulkStats" class="font-semibold text-slate-800"></div>
-          <button id="bulkConfirmBtn" onclick="commitBulkUpload()" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95">
-            Upload New Leads to Cloud
-          </button>
-        </div>
-        <p id="bulkProgress" class="text-xs font-semibold text-emerald-700 hidden"></p>
       </div>
+
+      <!-- Screenshot / Image OCR Lead Parser -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3 border border-emerald-100">
+        <div>
+          <h3 class="font-bold text-base">Parse Leads from Screenshot / Photo (OCR)</h3>
+          <p class="text-xs text-slate-500">Upload a cropped screenshot of the Lead Master table — reads names &amp; 10-digit numbers locally (free).</p>
+        </div>
+
+        <input id="ocrFileInput" type="file" accept="image/*" onchange="parseLeadsFromImage(event)"
+          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+
+        <p id="ocrStatus" class="text-xs font-semibold text-blue-700 hidden"></p>
+      </div>
+
+      <!-- Shared Upload Preview & Confirm Box -->
+      <div id="bulkPreviewBox" class="hidden bg-white border border-blue-200 rounded-2xl p-4 text-xs space-y-2 shadow-sm">
+        <div id="bulkStats" class="font-semibold text-slate-800"></div>
+        <button id="bulkConfirmBtn" onclick="commitBulkUpload()" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95">
+          Upload New Leads to Cloud
+        </button>
+      </div>
+      <p id="bulkProgress" class="text-xs font-semibold text-emerald-700 px-1 hidden"></p>
     </section>
   </main>
 
@@ -303,10 +312,7 @@
       onSnapshot, query, orderBy, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // =========================================================================
-    // PASTE YOUR FIREBASE CONFIG HERE (Replace values from Firebase Console)
-    // =========================================================================
-      const firebaseConfig = {
+    const firebaseConfig = {
       apiKey: "AIzaSyDAebpEFb8zurOv3jzVHFkIgJnaA--p7Kg",
       authDomain: "dsa-loan-desk.firebaseapp.com",
       projectId: "dsa-loan-desk",
@@ -314,7 +320,6 @@
       messagingSenderId: "819916646114",
       appId: "1:819916646114:web:6f8805ff632ab68f69e0bb"
     };
-
 
     const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
     let db = null;
@@ -365,13 +370,6 @@
     } else {
       setStatus("Local Mode (paste Firebase config to sync)");
       leads = JSON.parse(localStorage.getItem("dsa_leads_local") || "[]");
-      if (leads.length === 0) {
-        leads = [{
-          id: "demo-1", name: "Sample Customer", phone: "9876543210",
-          loanType: "Loan Against Property", amount: 1500000, bank: "SBI / ICICI",
-          status: "New", nextFollowup: todayStr(), notes: "Demo lead — tap buttons to try", dnd: false
-        }];
-      }
       renderLeads();
       renderReport();
     }
@@ -384,6 +382,15 @@
 
     function cleanPhone(p) {
       return String(p || "").replace(/\D/g, "").slice(-10);
+    }
+
+    function extractPhones(raw) {
+      const matches = String(raw || "").match(/[6-9]\d{9}/g) || [];
+      const unique = [...new Set(matches)];
+      return {
+        primary: unique[0] || "",
+        alt: unique.slice(1).join(", ")
+      };
     }
 
     function formatINR(n) {
@@ -416,7 +423,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm">No leads in this view. Tap <b>+ Add Lead</b> to add one.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm">No leads in this view. Tap <b>+ Add Lead</b> or upload a sheet in <b>Report</b>.</div>`;
         return;
       }
 
@@ -657,13 +664,13 @@
 
     window.downloadSampleTemplate = function() {
       const sample = [
-        { Name: "Karthik R", Phone: "+91 98765 43210", "Loan Type": "Personal Loan", Amount: 500000, Bank: "HDFC", Notes: "Salaried, call after 4 PM" },
-        { Name: "Meena S", Phone: "9123456780", "Loan Type": "Housing Loan", Amount: 2500000, Bank: "SBI", Notes: "Plot + construction" }
+        { "Unique ID": "1298", "Lead Date": "27/10/26", "Customer Name": "MUTHURAMALINGAM", "Contact No": "8248675141 9751248123", Location: "MADURAI", Area: "POOVANTHI" },
+        { "Unique ID": "1303", "Lead Date": "02/11/26", "Customer Name": "SELVARAJ", "Contact No": "9944805210", Location: "MADURAI", Area: "PERUNGUDI" }
       ];
       const ws = XLSX.utils.json_to_sheet(sample);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Leads");
-      XLSX.writeFile(wb, "DSA_Lead_Upload_Template.xlsx");
+      XLSX.utils.book_append_sheet(wb, ws, "Lead Master");
+      XLSX.writeFile(wb, "DSA_Lead_Master_Template.xlsx");
     };
 
     window.previewBulkFile = function(event) {
@@ -676,7 +683,8 @@
       reader.onload = function(e) {
         const data = new Uint8Array(e.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const sheetName = workbook.SheetNames.find(n => n.toLowerCase().includes("lead")) || workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
         const existingPhones = new Set(leads.map(l => cleanPhone(l.phone)));
@@ -686,11 +694,11 @@
         let invalidCount = 0;
 
         for (const r of rows) {
-          const name = pickField(r, ["name", "customer name", "customer", "applicant"]);
-          const rawPhone = pickField(r, ["phone", "mobile", "mobile number", "contact", "phone number", "number"]);
-          const phone = cleanPhone(rawPhone);
+          const name = pickField(r, ["customer name", "name", "customer", "applicant"]);
+          const rawPhone = pickField(r, ["contact no", "contact number", "contact", "phone", "mobile", "mobile number", "phone number", "number"]);
+          const { primary: phone, alt } = extractPhones(rawPhone);
 
-          if (phone.length !== 10) {
+          if (!phone) {
             invalidCount++;
             continue;
           }
@@ -700,6 +708,19 @@
           }
           seenInFile.add(phone);
 
+          const uniqueId = pickField(r, ["unique id", "lead id", "id"]);
+          const leadDate = pickField(r, ["lead date", "date"]);
+          const location = pickField(r, ["location", "city"]);
+          const area = pickField(r, ["area", "locality"]);
+          const extraNotes = pickField(r, ["notes", "remarks", "comment", "comments"]);
+
+          const noteParts = [];
+          if (uniqueId) noteParts.push(`ID: ${uniqueId}`);
+          if (location || area) noteParts.push([location, area].filter(Boolean).join(" - "));
+          if (alt) noteParts.push(`Alt: ${alt}`);
+          if (leadDate) noteParts.push(`Lead Date: ${leadDate}`);
+          if (extraNotes) noteParts.push(extraNotes);
+
           const rawAmt = pickField(r, ["amount", "loan amount", "req amount", "requested amount"]).replace(/[^\d.]/g, "");
           pendingBulkLeads.push({
             name: name || "Customer " + phone.slice(-4),
@@ -707,7 +728,7 @@
             loanType: normalizeLoanType(pickField(r, ["loan type", "product", "type", "loan"])),
             amount: Number(rawAmt) || 0,
             bank: pickField(r, ["bank", "lender", "nbfc"]),
-            notes: pickField(r, ["notes", "remarks", "comment", "comments"]),
+            notes: noteParts.join(" | "),
             status: "New",
             nextFollowup: todayStr(),
             dnd: false
@@ -715,13 +736,87 @@
         }
 
         document.getElementById("bulkStats").innerHTML =
+          `Sheet: <b>${sheetName}</b><br>` +
           `Ready to upload: <b>${pendingBulkLeads.length}</b> new leads<br>` +
-          `Duplicates skipped: <b>${dupCount}</b> &nbsp;|&nbsp; Invalid numbers: <b>${invalidCount}</b>`;
+          `Duplicates skipped: <b>${dupCount}</b> &nbsp;|&nbsp; Blank/Invalid skipped: <b>${invalidCount}</b>`;
         document.getElementById("bulkConfirmBtn").disabled = pendingBulkLeads.length === 0;
         document.getElementById("bulkConfirmBtn").classList.toggle("opacity-50", pendingBulkLeads.length === 0);
         document.getElementById("bulkPreviewBox").classList.remove("hidden");
       };
       reader.readAsArrayBuffer(file);
+    };
+
+    // ==================== IMAGE / SCREENSHOT OCR PARSER ====================
+    window.parseLeadsFromImage = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById("ocrStatus");
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "Reading image... (first run takes ~5–10 sec)";
+
+      try {
+        const result = await Tesseract.recognize(file, "eng", {
+          logger: (m) => {
+            if (m.status === "recognizing text") {
+              statusEl.textContent = `Scanning image: ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+
+        const lines = result.data.text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const existingPhones = new Set(leads.map(l => cleanPhone(l.phone)));
+        const seenInImage = new Set();
+        pendingBulkLeads = [];
+        let dupCount = 0;
+
+        for (const line of lines) {
+          const phones = line.match(/[6-9]\d{9}/g) || [];
+          if (phones.length === 0) continue;
+
+          const primary = phones[0];
+          const alt = [...new Set(phones.slice(1))].join(", ");
+
+          if (existingPhones.has(primary) || seenInImage.has(primary)) {
+            dupCount++;
+            continue;
+          }
+          seenInImage.add(primary);
+
+          const beforePhone = line.split(primary)[0] || "";
+          const nameClean = beforePhone
+            .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, "")
+            .replace(/[\d|_\[\]{}]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+          pendingBulkLeads.push({
+            name: nameClean.length >= 2 ? nameClean : "Customer " + primary.slice(-4),
+            phone: primary,
+            loanType: "Personal Loan",
+            amount: 0,
+            bank: "",
+            notes: alt ? `Parsed from image | Alt: ${alt}` : "Parsed from image",
+            status: "New",
+            nextFollowup: todayStr(),
+            dnd: false
+          });
+        }
+
+        document.getElementById("bulkStats").innerHTML =
+          `Image OCR complete<br>` +
+          `Ready to upload: <b>${pendingBulkLeads.length}</b> new leads<br>` +
+          `Duplicates skipped: <b>${dupCount}</b>`;
+        document.getElementById("bulkConfirmBtn").disabled = pendingBulkLeads.length === 0;
+        document.getElementById("bulkConfirmBtn").classList.toggle("opacity-50", pendingBulkLeads.length === 0);
+        document.getElementById("bulkPreviewBox").classList.remove("hidden");
+        statusEl.textContent = "Scan complete — review the count below and tap Upload.";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not read the image. Try a clearer, cropped screenshot.";
+      } finally {
+        event.target.value = "";
+      }
     };
 
     window.commitBulkUpload = async function() {
@@ -775,7 +870,6 @@
     calculateEMI();
   </script>
 
-  <!-- Register Service Worker for PWA install -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
