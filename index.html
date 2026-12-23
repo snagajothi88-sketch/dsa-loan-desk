@@ -41,9 +41,13 @@
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
         <button onclick="setFilter('TODAY')" data-filter="TODAY" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-blue-700 text-white">Today / Due</button>
         <button onclick="setFilter('NEW')" data-filter="NEW" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">New</button>
-        <button onclick="setFilter('DOCS')" data-filter="DOCS" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Docs Received</button>
-        <button onclick="setFilter('LOGGED')" data-filter="LOGGED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Logged In / Bank</button>
+        <button onclick="setFilter('INTERESTED')" data-filter="INTERESTED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Interested</button>
+        <button onclick="setFilter('DECIDE')" data-filter="DECIDE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Decide Later</button>
+        <button onclick="setFilter('FUTURE')" data-filter="FUTURE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Future Req</button>
+        <button onclick="setFilter('DOCS')" data-filter="DOCS" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Docs Recd</button>
+        <button onclick="setFilter('LOGGED')" data-filter="LOGGED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Logged In</button>
         <button onclick="setFilter('DISBURSED')" data-filter="DISBURSED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Disbursed</button>
+        <button onclick="setFilter('NOT_INTERESTED')" data-filter="NOT_INTERESTED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Not Interested</button>
         <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">All</button>
       </div>
 
@@ -51,7 +55,7 @@
       <details class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
         <summary class="font-semibold text-amber-900 cursor-pointer">What to Say (Quick Script / பதில் குறிப்பு)</summary>
         <div class="mt-2 space-y-1.5 text-amber-950">
-          <p><strong>Opening:</strong> "Vanakkam Sir/Madam!Naan Nexa Fincare-la irundhu pesuren. Naanga Personal Loan, Home Loan, Property Loan pondra palveru vagaiyaana loan services provide pannittu irukkom.Ungalukku tharpozhudhu edhavadhu loan requirement irukka, Sir/Madam? Appadi irundhaal, ungaloda requirement-ku suitable-aana loan options, eligibility, interest rate matrum loan process pathi naanga guide panrom" </p>
+          <p><strong>Opening:</strong> "Vanakkam Sir/Madam, I am calling regarding your loan requirement. Are you looking for a fresh loan or top-up?"</p>
           <p><strong>"Rate is high":</strong> "Bank rates are Reducing Balance (வட்டி குறையும்). I can check the lowest option for your CIBIL score."</p>
           <p><strong>"Send details on WhatsApp":</strong> "Sure! Before sending, may I note your approximate monthly income &amp; existing EMI so I send exact eligibility?"</p>
         </div>
@@ -414,11 +418,18 @@
       const today = todayStr();
       const filtered = leads.filter(l => {
         if (l.dnd && currentFilter !== "ALL") return false;
-        if (currentFilter === "TODAY") return !["Disbursed", "Closed"].includes(l.status) && (!l.nextFollowup || l.nextFollowup <= today);
+        if (currentFilter === "TODAY") {
+          return !["Disbursed", "Closed", "Not Interested"].includes(l.status)
+            && (!l.nextFollowup || l.nextFollowup <= today);
+        }
         if (currentFilter === "NEW") return l.status === "New";
+        if (currentFilter === "INTERESTED") return l.status === "Interested";
+        if (currentFilter === "DECIDE") return l.status === "Decide Later";
+        if (currentFilter === "FUTURE") return l.status === "Future Requirement";
         if (currentFilter === "DOCS") return l.status === "Docs Received";
         if (currentFilter === "LOGGED") return ["Logged In", "Sanctioned"].includes(l.status);
         if (currentFilter === "DISBURSED") return l.status === "Disbursed";
+        if (currentFilter === "NOT_INTERESTED") return l.status === "Not Interested";
         return true;
       });
 
@@ -431,7 +442,10 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border ${l.dnd ? 'border-red-300 opacity-60' : 'border-slate-200'} space-y-3">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <h3 class="text-lg font-extrabold text-slate-900">${l.name}</h3>
+              <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>${l.name}</span>
+                <button onclick="renameLead('${l.id}')" class="text-xs font-normal text-blue-600 underline">Edit</button>
+              </h3>
               <p class="text-xs font-semibold text-blue-700">${l.loanType} • ${formatINR(l.amount)} ${l.bank ? '• ' + l.bank : ''}</p>
               <p class="text-xs text-slate-500 mt-0.5">${l.notes || 'No notes yet'}</p>
             </div>
@@ -456,12 +470,22 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-4 gap-1.5 pt-1">
+          <!-- Call Outcome Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+            <button onclick="setOutcome('${l.id}', 'Interested', 1)" class="bg-emerald-600 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Interested</button>
+            <button onclick="setOutcome('${l.id}', 'Decide Later', 3)" class="bg-amber-400 text-amber-950 font-bold py-2 rounded-lg text-[11px] active:scale-95">Decide Later (3d)</button>
+            <button onclick="setOutcome('${l.id}', 'Future Requirement', 30)" class="bg-sky-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Future Req (30d)</button>
+            <button onclick="setOutcome('${l.id}', 'Not Interested', 0)" class="bg-rose-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Not Interested</button>
+          </div>
+
+          <!-- Pipeline Row -->
+          <div class="grid grid-cols-4 gap-1.5">
             <button onclick="updateLead('${l.id}', { status: 'Docs Received', nextFollowup: '${addDays(1)}' })" class="bg-emerald-100 text-emerald-900 font-bold py-2 rounded-lg text-[11px]">Docs Recd</button>
             <button onclick="updateLead('${l.id}', { nextFollowup: '${addDays(1)}' })" class="bg-amber-100 text-amber-900 font-bold py-2 rounded-lg text-[11px]">Call Tmrw</button>
             <button onclick="updateLead('${l.id}', { status: 'Logged In', nextFollowup: '${addDays(2)}' })" class="bg-indigo-100 text-indigo-900 font-bold py-2 rounded-lg text-[11px]">Logged In</button>
             <button onclick="updateLead('${l.id}', { status: 'Disbursed' })" class="bg-purple-100 text-purple-900 font-bold py-2 rounded-lg text-[11px]">Disbursed</button>
           </div>
+
           <div class="flex justify-between items-center text-[11px] text-slate-500 pt-1 border-t">
             <span>Next Follow-up: <b>${l.nextFollowup || 'Today'}</b></span>
             <button onclick="updateLead('${l.id}', { status: 'Closed', dnd: true })" class="text-red-600 font-semibold">Mark DND / Close</button>
@@ -484,6 +508,32 @@
         if (idx > -1) leads[idx] = { ...leads[idx], ...patch };
         persistLocal();
       }
+    };
+
+    window.renameLead = async function(id) {
+      const l = leads.find(x => x.id === id);
+      if (!l) return;
+      const newName = prompt("Edit Customer Name:", l.name);
+      if (newName && newName.trim() !== "") {
+        await updateLead(id, { name: newName.trim() });
+      }
+    };
+
+    window.setOutcome = async function(id, status, daysAhead) {
+      if (status === "Not Interested") {
+        await updateLead(id, { status: "Not Interested", nextFollowup: "" });
+        return;
+      }
+      const notePrompt = prompt(`${status} — optional note (leave blank to skip):`, "");
+      const patch = {
+        status,
+        nextFollowup: addDays(daysAhead)
+      };
+      if (notePrompt && notePrompt.trim() !== "") {
+        const l = leads.find(x => x.id === id);
+        patch.notes = l && l.notes ? `${l.notes} | ${notePrompt.trim()}` : notePrompt.trim();
+      }
+      await updateLead(id, patch);
     };
 
     window.sendWhatsApp = function(id, mode) {
@@ -610,6 +660,9 @@
     // ==================== REPORT & EXPORT ====================
     function renderReport() {
       const total = leads.length;
+      const interested = leads.filter(l => l.status === "Interested").length;
+      const decideLater = leads.filter(l => l.status === "Decide Later").length;
+      const futureReq = leads.filter(l => l.status === "Future Requirement").length;
       const docs = leads.filter(l => l.status === "Docs Received").length;
       const logged = leads.filter(l => ["Logged In", "Sanctioned"].includes(l.status)).length;
       const disbursed = leads.filter(l => l.status === "Disbursed");
@@ -617,9 +670,12 @@
 
       document.getElementById("reportCards").innerHTML = `
         <div class="bg-slate-50 border rounded-xl p-3"><p class="text-xs text-slate-600">Total Leads</p><p class="text-2xl font-extrabold">${total}</p></div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-xs text-emerald-800">Interested</p><p class="text-2xl font-extrabold text-emerald-900">${interested}</p></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><p class="text-xs text-amber-800">Decide Later</p><p class="text-2xl font-extrabold text-amber-900">${decideLater}</p></div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3"><p class="text-xs text-sky-800">Future Req</p><p class="text-2xl font-extrabold text-sky-900">${futureReq}</p></div>
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-xs text-emerald-800">Docs Received</p><p class="text-2xl font-extrabold text-emerald-900">${docs}</p></div>
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3"><p class="text-xs text-indigo-800">Logged In / Bank</p><p class="text-2xl font-extrabold text-indigo-900">${logged}</p></div>
-        <div class="bg-purple-50 border border-purple-200 rounded-xl p-3"><p class="text-xs text-purple-800">Disbursed (${disbursed.length})</p><p class="text-lg font-extrabold text-purple-900">${formatINR(disbSum)}</p></div>
+        <div class="col-span-2 bg-purple-50 border border-purple-200 rounded-xl p-3 flex justify-between items-center"><p class="text-xs text-purple-800 font-semibold">Disbursed (${disbursed.length})</p><p class="text-lg font-extrabold text-purple-900">${formatINR(disbSum)}</p></div>
       `;
     }
 
@@ -784,11 +840,17 @@
           seenInImage.add(primary);
 
           const beforePhone = line.split(primary)[0] || "";
-          const nameClean = beforePhone
-            .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, "")
-            .replace(/[\d|_\[\]{}]+/g, " ")
+          let nameClean = beforePhone
+            .replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}\b/g, " ")
+            .replace(/[^A-Za-z\s]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
+
+          const words = nameClean.split(" ");
+          while (words.length > 1 && words[0].length <= 2) {
+            words.shift();
+          }
+          nameClean = words.join(" ").trim();
 
           pendingBulkLeads.push({
             name: nameClean.length >= 2 ? nameClean : "Customer " + primary.slice(-4),
