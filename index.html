@@ -3,15 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSA Loan Desk</title>
+  <title>NEXA FINCARE — DSA Loan Desk</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="DSA Desk" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" />
+  <meta name="apple-mobile-web-app-title" content="NEXA Desk" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
     .tab-active { color: #1d4ed8; border-top: 3px solid #1d4ed8; background: #eff6ff; }
@@ -19,1449 +16,240 @@
     .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 pb-24">
+<body class="bg-slate-100 text-slate-900">
 
-  <!-- Top Header -->
-  <header class="bg-blue-700 text-white px-4 py-3 shadow sticky top-0 z-30 flex items-center justify-between">
-    <div>
-      <h1 class="text-lg font-bold leading-tight">DSA Loan Desk</h1>
-      <p id="syncStatus" class="text-xs text-blue-100">Connecting...</p>
-    </div>
-    <button onclick="openAddLeadModal()" class="bg-white text-blue-700 font-semibold text-sm px-3 py-1.5 rounded-lg shadow active:scale-95">
-      + Add Lead
-    </button>
-  </header>
-
-  <!-- Main Container -->
-  <main class="max-w-2xl mx-auto p-3 space-y-4">
-
-    <!-- ==================== TAB 1: CALLS & PIPELINE ==================== -->
-    <section id="tab-calls" class="space-y-3">
-      <!-- Filter Chips -->
-      <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
-        <button onclick="setFilter('TODAY')" data-filter="TODAY" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-blue-700 text-white">Today / Due</button>
-        <button onclick="setFilter('NEW')" data-filter="NEW" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">New</button>
-        <button onclick="setFilter('NOT_ANSWERED')" data-filter="NOT_ANSWERED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Not Answered</button>
-        <button onclick="setFilter('INTERESTED')" data-filter="INTERESTED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Interested</button>
-        <button onclick="setFilter('DECIDE')" data-filter="DECIDE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Decide Later</button>
-        <button onclick="setFilter('FUTURE')" data-filter="FUTURE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Future Req</button>
-        <button onclick="setFilter('DOCS')" data-filter="DOCS" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Docs Recd</button>
-        <button onclick="setFilter('LOGGED')" data-filter="LOGGED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Logged In</button>
-        <button onclick="setFilter('DISBURSED')" data-filter="DISBURSED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Disbursed</button>
-        <button onclick="setFilter('NOT_INTERESTED')" data-filter="NOT_INTERESTED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">Not Interested</button>
-        <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border">All</button>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-700 to-blue-900">
+    <form id="loginForm" class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="text-center">
+        <h1 class="text-2xl font-extrabold text-blue-800">NEXA FINCARE</h1>
+        <p class="text-xs text-slate-500 mt-1">Sign in to access DSA Loan Desk</p>
       </div>
-
-      <!-- Call Opening Script Toggle -->
-      <details class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
-        <summary class="font-semibold text-amber-900 cursor-pointer">What to Say (Quick Script / பதில் குறிப்பு)</summary>
-        <div class="mt-2 space-y-1.5 text-amber-950">
-          <p><strong>Opening:</strong> "Vanakkam Sir/Madam, I am calling regarding your loan requirement. Are you looking for a fresh loan or top-up?"</p>
-          <p><strong>"Rate is high":</strong> "Bank rates are Reducing Balance (வட்டி குறையும்). I can check the lowest option for your CIBIL score."</p>
-          <p><strong>"Send details on WhatsApp":</strong> "Sure! Before sending, may I note your approximate monthly income &amp; existing EMI so I send exact eligibility?"</p>
-        </div>
-      </details>
-
-      <!-- Active Lead Card -->
-      <div id="leadList" class="space-y-3"></div>
-    </section>
-
-    <!-- ==================== TAB 2: EMI, PAISA & FOIR ==================== -->
-    <section id="tab-emi" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
-        <h2 class="font-bold text-base">EMI &amp; Paisa (வட்டி) Calculator</h2>
-        <select id="calcLoanType" onchange="applyLoanPreset()" class="w-full border rounded-xl p-2.5 text-sm font-medium bg-slate-50">
-          <option value="Personal Loan">Personal Loan (10.5%–24% | Max 5 yrs)</option>
-          <option value="Purchase Loan">Purchase Loan (10%–18% | Max 5 yrs)</option>
-          <option value="Housing Loan">Housing Loan (8.5%–11% | Max 30 yrs)</option>
-          <option value="Loan Against Property">Loan Against Property (9.5%–14% | Max 15 yrs)</option>
-          <option value="Vacant Land Loan">Vacant Land Loan (9%–13% | Max 15 yrs)</option>
-          <option value="Vehicle Loan">Vehicle Loan - New (8.5%–12.5% | Max 7 yrs)</option>
-          <option value="Used Car Loan">Used Car Loan (12%–18% | Max 5 yrs)</option>
-          <option value="Commercial Vehicle Loan">Commercial Vehicle Loan (11%–17% | Max 7 yrs)</option>
-        </select>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Loan Amount (₹)</label>
-            <input id="emiAmount" type="number" value="500000" step="10000" oninput="calculateEMI()" class="w-full border rounded-xl p-2.5 text-base font-bold mt-1" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Annual Rate (% p.a.)</label>
-            <input id="emiRate" type="number" value="12" step="0.25" oninput="calculateEMI()" class="w-full border rounded-xl p-2.5 text-base font-bold mt-1" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Tenure (Months)</label>
-            <input id="emiMonths" type="number" value="36" step="6" oninput="calculateEMI()" class="w-full border rounded-xl p-2.5 text-base font-bold mt-1" />
-          </div>
-        </div>
-
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 grid grid-cols-3 text-center gap-2">
-          <div>
-            <p class="text-[11px] text-slate-600">Monthly EMI</p>
-            <p id="outEMI" class="text-lg font-extrabold text-blue-800">₹0</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-slate-600">Total Interest</p>
-            <p id="outInterest" class="text-sm font-bold text-slate-800 mt-1">₹0</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-slate-600">Total Repay</p>
-            <p id="outTotal" class="text-sm font-bold text-slate-800 mt-1">₹0</p>
-          </div>
-        </div>
-
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between text-sm">
-          <div>
-            <p class="text-xs text-emerald-800 font-semibold">Equivalent Paisa (வட்டி / ₹100 / month)</p>
-            <p id="outPaisa" class="text-lg font-extrabold text-emerald-900">₹1.00 (100 Paisa)</p>
-          </div>
-          <button onclick="sendEmiQuoteWA()" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95">
-            Share Quote<br>on WhatsApp
-          </button>
-        </div>
-
-        <button onclick="toggleSchedule()" class="w-full py-2.5 bg-slate-800 text-white rounded-xl text-sm font-semibold">
-          Show / Hide Monthly EMI Schedule
-        </button>
-        <div id="scheduleWrap" class="hidden max-h-72 overflow-y-auto border rounded-xl">
-          <table class="w-full text-xs text-right">
-            <thead class="bg-slate-200 sticky top-0">
-              <tr>
-                <th class="p-2 text-left">Mo</th>
-                <th class="p-2">Opening</th>
-                <th class="p-2">Principal</th>
-                <th class="p-2">Interest</th>
-                <th class="p-2">Closing</th>
-              </tr>
-            </thead>
-            <tbody id="scheduleBody" class="divide-y bg-white"></tbody>
-          </table>
-        </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Email</label>
+        <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full border rounded-xl p-2.5 text-sm mt-1" />
       </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Password</label>
+        <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border rounded-xl p-2.5 text-sm mt-1" />
+      </div>
+      <button id="loginBtn" type="submit" class="w-full bg-blue-700 text-white font-bold py-3 rounded-xl text-sm active:scale-95">Sign In</button>
+    </form>
+  </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 class="font-bold text-base">Interest Rate ↔ Paisa &amp; Flat Converter</h3>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Enter Paisa (₹ per ₹100/mo)</label>
-            <input id="convPaisa" type="number" step="0.05" value="1" oninput="paisaToAnnual()" class="w-full border rounded-xl p-2 text-base font-bold mt-1" />
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden pb-24">
+    <header class="bg-blue-700 text-white px-4 py-3 shadow sticky top-0 z-30 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-bold leading-tight flex items-center gap-2">
+          <span>NEXA FINCARE</span>
+          <span id="userRoleBadge" class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold"></span>
+        </h1>
+        <p id="syncStatus" class="text-xs text-blue-100">Connecting...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openAddLeadBtn" class="bg-white text-blue-700 font-semibold text-xs px-3 py-2 rounded-lg shadow active:scale-95">+ Add Lead</button>
+        <button id="logoutBtn" class="bg-blue-800 text-white text-xs font-semibold px-2.5 py-2 rounded-lg active:scale-95">Logout</button>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto p-3 space-y-4">
+
+      <!-- TAB 1: CALLS -->
+      <section id="tab-calls" class="space-y-3">
+        <input id="searchInput" type="search" placeholder="Search by name, mobile, or location..." class="w-full bg-white border rounded-xl px-3 py-2 text-sm shadow-sm" />
+        <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
+          <button data-filter="TODAY" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-700 text-white">Today / Due</button>
+          <button data-filter="OVERDUE" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">Overdue</button>
+          <button data-filter="UPCOMING" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">Upcoming</button>
+          <button data-filter="NEW" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">New</button>
+          <button data-filter="NOT_ANSWERED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">Not Answered</button>
+          <button data-filter="INTERESTED" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">Interested</button>
+          <button data-filter="DOCS" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">Docs Recd</button>
+          <button data-filter="DND" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">DND</button>
+          <button data-filter="ALL" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border">All</button>
+        </div>
+        <div id="leadList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: EMI / PAISA -->
+      <section id="tab-emi" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+          <h2 class="font-bold text-base">EMI &amp; Paisa (வட்டி) Calculator</h2>
+          <select id="calcLoanType" class="w-full border rounded-xl p-2.5 text-sm font-medium bg-slate-50"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Loan Amount (₹)</label><input id="emiAmount" type="number" min="1" value="300000" step="10000" class="w-full border rounded-xl p-2.5 text-base font-bold mt-1" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Annual Rate (% p.a.)</label><input id="emiRate" type="number" min="0" value="14" step="0.25" class="w-full border rounded-xl p-2.5 text-base font-bold mt-1" /></div>
+            <div><label class="text-xs font-semibold text-slate-600">Tenure (Months)</label><input id="emiMonths" type="number" min="1" value="36" step="1" class="w-full border rounded-xl p-2.5 text-base font-bold mt-1" /></div>
           </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Annual % p.a.</label>
-            <input id="convAnnual" type="number" step="0.25" value="12" oninput="annualToPaisa()" class="w-full border rounded-xl p-2 text-base font-bold mt-1" />
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 grid grid-cols-3 text-center gap-2">
+            <div><p class="text-[11px] text-slate-600">Monthly EMI</p><p id="outEMI" class="text-lg font-extrabold text-blue-800">₹0</p></div>
+            <div><p class="text-[11px] text-slate-600">Total Interest</p><p id="outInterest" class="text-sm font-bold text-slate-800 mt-1">₹0</p></div>
+            <div><p class="text-[11px] text-slate-600">Total Repay</p><p id="outTotal" class="text-sm font-bold text-slate-800 mt-1">₹0</p></div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between text-sm">
+            <div><p class="text-xs text-emerald-800 font-semibold">Equivalent Paisa (₹ per ₹100 / mo)</p><p id="outPaisa" class="text-base font-extrabold text-emerald-900">—</p></div>
+            <button id="shareEmiBtn" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95">Share Quote</button>
+          </div>
+          <button id="toggleScheduleBtn" class="w-full py-2.5 bg-slate-800 text-white rounded-xl text-sm font-semibold">Show / Hide Monthly Schedule</button>
+          <div id="scheduleWrap" class="hidden max-h-72 overflow-y-auto border rounded-xl">
+            <table class="w-full text-xs text-right">
+              <thead class="bg-slate-200 sticky top-0"><tr><th class="p-2 text-left">Mo</th><th class="p-2">Opening</th><th class="p-2">Principal</th><th class="p-2">Interest</th><th class="p-2">Closing</th></tr></thead>
+              <tbody id="scheduleBody" class="divide-y bg-white"></tbody>
+            </table>
           </div>
         </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm">
-          <label class="text-xs font-semibold text-amber-900">Dealer Quoted Flat Rate (%) → Approx. Reducing Rate (%)</label>
-          <div class="flex items-center gap-3 mt-1">
-            <input id="flatRate" type="number" step="0.5" value="9" oninput="calcFlatToReducing()" class="w-24 border rounded-lg p-1.5 font-bold bg-white" />
-            <span class="text-amber-900 font-bold">≈ <span id="outReducing">16.6%</span> p.a. Reducing</span>
-          </div>
-          <p class="text-[11px] text-amber-800 mt-1">Formula approx. for 3–5 yr loans. Tell customers bank reducing rate is usually cheaper than dealer flat rate.</p>
-        </div>
-      </div>
 
-      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 class="font-bold text-base">Quick Eligibility Check (FOIR)</h3>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Monthly Net Income (₹)</label>
-            <input id="foirIncome" type="number" value="40000" step="5000" oninput="calcFOIR()" class="w-full border rounded-xl p-2 font-bold mt-1" />
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+          <h3 class="font-bold text-sm">Accurate Flat Rate → Reducing Rate Converter</h3>
+          <div class="flex items-center gap-3">
+            <input id="flatRate" type="number" step="0.25" value="9" class="w-24 border rounded-lg p-2 font-bold bg-slate-50" />
+            <span class="text-sm font-bold text-amber-900">≈ <span id="outReducing">0%</span> p.a. Reducing</span>
           </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Existing Monthly EMIs (₹)</label>
-            <input id="foirExisting" type="number" value="5000" step="1000" oninput="calcFOIR()" class="w-full border rounded-xl p-2 font-bold mt-1" />
-          </div>
-        </div>
-        <div class="bg-slate-50 border rounded-xl p-3 text-sm flex justify-between items-center">
-          <div>
-            <p class="text-xs text-slate-600">Available EMI Capacity (at 50% FOIR)</p>
-            <p id="outFoirEMI" class="text-lg font-extrabold text-slate-900">₹15,000 / mo</p>
-          </div>
-          <div class="text-right">
-            <p class="text-xs text-slate-600">Approx. Loan Eligibility</p>
-            <p id="outFoirLoan" class="text-base font-extrabold text-blue-700">₹4,50,000</p>
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-500">Estimate uses current EMI Calculator Rate &amp; Tenure above. Actual approval varies by lender &amp; CIBIL.</p>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: GUIDE & TERMS ==================== -->
-    <section id="tab-guide" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm">
-        <h2 class="font-bold text-base mb-2">Customer-Friendly Loan Terms</h2>
-        <div class="space-y-2.5 text-sm divide-y">
-          <div class="pt-2"><span class="font-bold text-blue-800">FOIR:</span> Share of monthly income going to EMIs. Banks usually cap total EMIs at 40%–50% of net income.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">CIBIL Score:</span> 3-digit loan trust score. 750+ usually gets fastest approval &amp; lowest rate.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">LTV (Loan-to-Value):</span> Max % of property/vehicle value the bank lends (HL ~75–90%, LAP ~50–65%, Plot ~60–70%).</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">Flat vs Reducing:</span> Flat charges interest on the full loan until end. Reducing charges only on remaining balance.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">EC (Encumbrance Certificate):</span> Official record proving property/land has no hidden loans or legal claims.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">Hypothecation (HP):</span> Bank's name added on RC book for vehicle loans until final EMI is paid.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">Legal &amp; Technical Valuation:</span> Lawyer checks property papers; engineer checks real market value.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">MODT:</span> Government registration fee for property mortgage at sub-registrar office.</div>
-          <div class="pt-2"><span class="font-bold text-blue-800">Foreclosure Fee:</span> Fee for closing a loan early (often 0% on floating individual loans, 2%–4% on fixed).</div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm">
-        <h3 class="font-bold text-base mb-2">Annual % ↔ Paisa (வட்டி) Quick Table</h3>
-        <table class="w-full text-xs text-left border-collapse">
-          <thead class="bg-slate-100">
-            <tr><th class="p-2 border">Annual %</th><th class="p-2 border">Paisa / ₹100 / mo</th><th class="p-2 border">Common Loans</th></tr>
-          </thead>
-          <tbody>
-            <tr><td class="p-2 border font-semibold">9% p.a.</td><td class="p-2 border font-bold text-emerald-700">75 Paisa</td><td class="p-2 border">Housing / Plot</td></tr>
-            <tr><td class="p-2 border font-semibold">10.5% p.a.</td><td class="p-2 border font-bold text-emerald-700">88 Paisa</td><td class="p-2 border">Home / LAP / Car</td></tr>
-            <tr><td class="p-2 border font-semibold">12% p.a.</td><td class="p-2 border font-bold text-emerald-700">1 Rupee</td><td class="p-2 border">Prime PL / LAP</td></tr>
-            <tr><td class="p-2 border font-semibold">15% p.a.</td><td class="p-2 border font-bold text-emerald-700">1.25 Rupee</td><td class="p-2 border">Used Car / CV</td></tr>
-            <tr><td class="p-2 border font-semibold">18% p.a.</td><td class="p-2 border font-bold text-emerald-700">1.50 Rupee</td><td class="p-2 border">Personal / Purchase</td></tr>
-            <tr><td class="p-2 border font-semibold">24% p.a.</td><td class="p-2 border font-bold text-emerald-700">2.00 Rupee</td><td class="p-2 border">High-risk PL</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: REPORT, EXCEL & OCR UPLOAD ==================== -->
-    <section id="tab-report" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm">
-        <h2 class="font-bold text-base mb-3">Summary Report</h2>
-        <div id="reportCards" class="grid grid-cols-2 gap-3"></div>
-        <button onclick="exportCSV()" class="mt-4 w-full bg-slate-800 text-white py-2.5 rounded-xl text-sm font-bold">
-          Download CSV Backup
-        </button>
-      </div>
-
-      <!-- Bulk Excel / CSV Upload -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3 border border-blue-100">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="font-bold text-base">Bulk Upload Leads (Excel / CSV)</h3>
-            <p class="text-xs text-slate-500">Supports Lead Master columns (Unique ID, Lead Date, Customer Name, Contact No, Location, Area).</p>
-          </div>
-          <button onclick="downloadSampleTemplate()" class="text-xs font-bold text-blue-700 underline shrink-0">
-            Sample Excel
-          </button>
+          <p class="text-[11px] text-slate-500">Calculated numerically using the tenure (months) entered above — accurate instead of a fixed multiplier.</p>
         </div>
 
-        <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="previewBulkFile(event)"
-          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-      </div>
-
-      <!-- Screenshot / Image OCR Lead Parser -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3 border border-emerald-100">
-        <div>
-          <h3 class="font-bold text-base">Parse Leads from Screenshot / Photo (OCR)</h3>
-          <p class="text-xs text-slate-500">Upload a cropped screenshot of the Lead Master table — reads names &amp; 10-digit numbers locally (free).</p>
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Simple Loan Eligibility (FOIR)</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[11px] font-semibold text-slate-600">Net Income (₹)</label><input id="foirIncome" type="number" value="40000" step="5000" class="w-full border rounded-xl p-2 font-bold mt-1 text-sm" /></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Existing EMIs</label><input id="foirExisting" type="number" value="5000" step="1000" class="w-full border rounded-xl p-2 font-bold mt-1 text-sm" /></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">FOIR %</label><input id="foirPct" type="number" value="50" min="10" max="90" class="w-full border rounded-xl p-2 font-bold mt-1 text-sm" /></div>
+          </div>
+          <div class="bg-slate-50 border rounded-xl p-3 flex justify-between items-center text-sm">
+            <div><p class="text-[11px] text-slate-600">EMI Capacity</p><p id="outFoirEMI" class="text-base font-extrabold">₹0 / mo</p></div>
+            <div class="text-right"><p class="text-[11px] text-slate-600">Approx. Eligible Loan</p><p id="outFoirLoan" class="text-base font-extrabold text-blue-700">₹0</p></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Indicative only. Actual loan approval depends on lender policy and CIBIL score.</p>
         </div>
+      </section>
 
-        <input id="ocrFileInput" type="file" accept="image/*" onchange="parseLeadsFromImage(event)"
-          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+      <!-- TAB 3: GUIDE -->
+      <section id="tab-guide" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2"><h2 class="font-bold text-base">Loan Product Guide (9 Products)</h2><div id="guideProducts" class="space-y-2"></div></div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2"><h2 class="font-bold text-base">Calling Scripts (EN &amp; தமிழ்)</h2><div id="guideScripts" class="space-y-2"></div></div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2"><h2 class="font-bold text-base">Common Customer Questions</h2><div id="guideQnA" class="divide-y space-y-2"></div></div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2"><h2 class="font-bold text-base">Loan Terms Glossary</h2><div id="guideTerms" class="divide-y space-y-1"></div></div>
+      </section>
 
-        <p id="ocrStatus" class="text-xs font-semibold text-blue-700 hidden"></p>
-      </div>
+      <!-- TAB 4: REPORT & IMPORTS -->
+      <section id="tab-report" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm">
+          <h2 class="font-bold text-base mb-3">Summary Report</h2>
+          <div id="reportCards" class="grid grid-cols-2 gap-3"></div>
+          <button id="exportCsvBtn" class="mt-4 w-full bg-slate-800 text-white py-2.5 rounded-xl text-sm font-bold">Download Safe CSV Backup (Admin)</button>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-sm">Import Excel / CSV</h3><button id="sampleExcelBtn" class="text-xs font-bold text-blue-700 underline">Sample Template</button></div>
+          <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600" />
+          <div class="border-t pt-3 space-y-1"><h3 class="font-bold text-sm">Parse Screenshot (OCR)</h3><input id="ocrFileInput" type="file" accept="image/*" class="block w-full text-xs text-slate-600" /></div>
+          <p id="importStatus" class="hidden text-xs font-semibold text-blue-700"></p>
+          <button id="bulkConfirmBtn" class="hidden w-full bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Upload New Leads to Cloud</button>
+        </div>
+      </section>
+    </main>
 
-      <!-- Shared Upload Preview & Confirm Box -->
-      <div id="bulkPreviewBox" class="hidden bg-white border border-blue-200 rounded-2xl p-4 text-xs space-y-2 shadow-sm">
-        <div id="bulkStats" class="font-semibold text-slate-800"></div>
-        <button id="bulkConfirmBtn" onclick="commitBulkUpload()" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95">
-          Upload New Leads to Cloud
-        </button>
-      </div>
-      <p id="bulkProgress" class="text-xs font-semibold text-emerald-700 px-1 hidden"></p>
-    </section>
-  </main>
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t grid grid-cols-4 text-center z-30 shadow-lg">
+      <button id="nav-calls" class="tab-active py-2.5 text-xs font-bold">Calls</button>
+      <button id="nav-emi" class="py-2.5 text-xs font-bold text-slate-600">EMI / Paisa</button>
+      <button id="nav-guide" class="py-2.5 text-xs font-bold text-slate-600">Guide</button>
+      <button id="nav-report" class="py-2.5 text-xs font-bold text-slate-600">Report</button>
+    </nav>
+  </div>
 
-  <!-- Add / Edit Lead Modal -->
+  <!-- MODALS -->
   <div id="leadModal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-end sm:items-center justify-center p-2">
-    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg">Add New Lead</h3>
-        <button onclick="closeAddLeadModal()" class="text-slate-500 text-xl font-bold px-2">&times;</button>
-      </div>
-      <input id="mName" type="text" placeholder="Customer Name" class="w-full border rounded-xl p-2.5 text-sm" />
-      <input id="mPhone" type="tel" placeholder="10-digit Mobile Number" class="w-full border rounded-xl p-2.5 text-sm" />
-      <select id="mLoanType" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50">
-        <option>Personal Loan (PL)</option>
-        <option>Business / SME Loan</option>
-        <option>Used Car Loan</option>
-        <option>Commercial Vehicle Loan</option>
-        <option>Home Loan (HL)</option>
-        <option>Purchase Loan</option>
-        <option>Loan Against Property (LAP)</option>
-        <option>Loan Against Vacant Land</option>
-      </select>
+    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3">
+      <h3 class="font-bold text-lg">Add New Lead</h3>
+      <input id="mName" type="text" placeholder="Customer Name *" class="w-full border rounded-xl p-2.5 text-sm" />
+      <input id="mPhone" type="tel" placeholder="10-digit Mobile Number *" class="w-full border rounded-xl p-2.5 text-sm" />
+      <input id="mLocation" type="text" placeholder="Location / Area (optional)" class="w-full border rounded-xl p-2.5 text-sm" />
+      <select id="mLoanType" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"></select>
       <div class="grid grid-cols-2 gap-2">
-        <input id="mAmount" type="number" placeholder="Amount (₹)" class="w-full border rounded-xl p-2.5 text-sm" />
+        <input id="mAmount" type="number" placeholder="Required Amount (₹)" class="w-full border rounded-xl p-2.5 text-sm" />
         <input id="mBank" type="text" placeholder="Bank (optional)" class="w-full border rounded-xl p-2.5 text-sm" />
       </div>
-      <textarea id="mNotes" rows="2" placeholder="Short note (e.g., salaried ₹35k, call after 5 PM)" class="w-full border rounded-xl p-2.5 text-sm"></textarea>
-      <button onclick="saveNewLead()" class="w-full bg-blue-700 text-white font-bold py-3 rounded-xl">Save Lead</button>
+      <textarea id="mNotes" rows="2" placeholder="Remarks (optional)" class="w-full border rounded-xl p-2.5 text-sm"></textarea>
+      <div class="flex gap-2"><button id="addLeadCancelBtn" class="px-4 py-2.5 bg-slate-100 rounded-xl text-sm font-semibold">Cancel</button><button id="addLeadSaveBtn" class="flex-1 bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Save Lead</button></div>
     </div>
   </div>
 
-
-  <!-- Custom Styled Action Modal (replaces all browser prompt/alert popups) -->
-  <div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-xl">
-      <div class="flex justify-between items-center">
-        <h3 id="cmTitle" class="font-bold text-base text-slate-900">Edit</h3>
-        <button onclick="closeCustomModal()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
-      </div>
-      <p id="cmSubtitle" class="text-xs text-slate-500 hidden"></p>
-
-      <!-- Optional Loan Details (shown when clicking Interested) -->
-      <div id="cmLoanFields" class="hidden space-y-2.5">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Loan Type</label>
-          <select id="cmLoanType" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-1">
-            <option>Personal Loan (PL)</option>
-            <option>Business / SME Loan</option>
-            <option>Used Car Loan</option>
-            <option>Commercial Vehicle Loan</option>
-            <option>Home Loan (HL)</option>
-            <option>Purchase Loan</option>
-            <option>Loan Against Property (LAP)</option>
-            <option>Loan Against Vacant Land</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Loan Amount Required (₹)</label>
-          <input id="cmLoanAmount" type="number" placeholder="e.g., 500000" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm font-semibold mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-      </div>
-
-      <div id="cmInputWrap">
-        <label id="cmInputLabel" class="text-xs font-semibold text-slate-600 hidden"></label>
-        <input id="cmInput" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      </div>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Cancel</button>
-        <button id="cmSaveBtn" onclick="confirmCustomModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-700 text-white active:scale-95">Save</button>
-      </div>
+  <div id="interestedModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3">
+      <h3 class="font-bold text-base">Interested — Loan Details</h3>
+      <select id="cmLoanType" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50"></select>
+      <input id="cmLoanAmount" type="number" placeholder="Required Loan Amount (₹)" class="w-full border rounded-xl p-2.5 text-sm font-bold" />
+      <input id="cmFollowup" type="date" class="w-full border rounded-xl p-2.5 text-sm" />
+      <input id="cmNote" type="text" placeholder="Optional note" class="w-full border rounded-xl p-2.5 text-sm" />
+      <div class="flex justify-end gap-2"><button id="interestedCancelBtn" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-semibold">Cancel</button><button id="interestedSaveBtn" class="px-4 py-2 bg-blue-700 text-white rounded-xl text-sm font-bold">Save</button></div>
     </div>
   </div>
 
-  <!-- Full Edit Lead (CRUD) Modal -->
   <div id="editLeadModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
-    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto shadow-xl">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg text-slate-900">Edit Lead &amp; Status</h3>
-        <button onclick="closeEditLeadModal()" class="text-slate-400 text-xl font-bold px-2">&times;</button>
-      </div>
+    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-2.5 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-bold text-base">Edit Lead &amp; Status</h3>
       <input id="eLeadId" type="hidden" />
-      <div class="space-y-2.5">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Customer Name</label>
-          <input id="eName" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Mobile Number</label>
-          <input id="ePhone" type="tel" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Loan Type</label>
-          <select id="eLoanType" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-0.5">
-            <option>Personal Loan (PL)</option>
-            <option>Business / SME Loan</option>
-            <option>Used Car Loan</option>
-            <option>Commercial Vehicle Loan</option>
-            <option>Home Loan (HL)</option>
-            <option>Purchase Loan</option>
-            <option>Loan Against Property (LAP)</option>
-            <option>Loan Against Vacant Land</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Status</label>
-            <select id="eStatus" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-slate-50 mt-0.5">
-              <option>New</option>
-              <option>Not Answered</option>
-              <option>Interested</option>
-              <option>Decide Later</option>
-              <option>Future Requirement</option>
-              <option>Docs Received</option>
-              <option>Logged In</option>
-              <option>Sanctioned</option>
-              <option>Disbursed</option>
-              <option>Not Interested</option>
-              <option>Closed</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Next Follow-up</label>
-            <input id="eFollowup" type="date" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Amount (₹)</label>
-            <input id="eAmount" type="number" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Bank (optional)</label>
-            <input id="eBank" type="text" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5" />
-          </div>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Notes</label>
-          <textarea id="eNotes" rows="2" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm mt-0.5"></textarea>
-        </div>
+      <input id="eName" type="text" placeholder="Name" class="w-full border rounded-xl p-2 text-sm" />
+      <input id="ePhone" type="tel" placeholder="Mobile" class="w-full border rounded-xl p-2 text-sm" />
+      <input id="eLocation" type="text" placeholder="Location" class="w-full border rounded-xl p-2 text-sm" />
+      <select id="eLoanType" class="w-full border rounded-xl p-2 text-sm bg-slate-50"></select>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="eStatus" class="w-full border rounded-xl p-2 text-sm bg-slate-50">
+          <option>New</option><option>Not Answered</option><option>Interested</option><option>Decide Later</option>
+          <option>Future Requirement</option><option>Documents Received</option><option>Logged In</option>
+          <option>Sanctioned</option><option>Disbursed</option><option>Not Interested</option><option>Closed</option>
+        </select>
+        <input id="eFollowup" type="date" class="w-full border rounded-xl p-2 text-sm" />
       </div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="deleteLeadConfirm()" class="px-4 py-3 rounded-xl text-sm font-bold bg-rose-100 text-rose-700 active:scale-95">Delete</button>
-        <button onclick="saveEditedLead()" class="flex-1 bg-blue-700 text-white font-bold py-3 rounded-xl text-sm active:scale-95">Save Changes</button>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="text-[10px] font-semibold">Requested ₹</label><input id="eAmount" type="number" class="w-full border rounded-xl p-2 text-xs" /></div>
+        <div><label class="text-[10px] font-semibold">Sanctioned ₹</label><input id="eSanctioned" type="number" class="w-full border rounded-xl p-2 text-xs" /></div>
+        <div><label class="text-[10px] font-semibold">Disbursed ₹</label><input id="eDisbursed" type="number" class="w-full border rounded-xl p-2 text-xs" /></div>
+      </div>
+      <input id="eBank" type="text" placeholder="Bank" class="w-full border rounded-xl p-2 text-sm" />
+      <textarea id="eNotes" rows="2" placeholder="Remarks" class="w-full border rounded-xl p-2 text-sm"></textarea>
+      <div class="flex gap-2 pt-1">
+        <button id="editDeleteBtn" class="px-3 py-2 bg-rose-100 text-rose-700 font-bold rounded-xl text-xs">Soft Delete</button>
+        <button id="editCancelBtn" class="px-3 py-2 bg-slate-100 rounded-xl text-xs font-semibold">Cancel</button>
+        <button id="editSaveBtn" class="flex-1 bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">Save Changes</button>
       </div>
     </div>
   </div>
 
-  <!-- WhatsApp Language Picker Modal -->
-  <div id="langModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
-    <div class="bg-white w-full max-w-xs rounded-2xl p-4 space-y-3 shadow-xl text-center">
-      <h3 class="font-bold text-base text-slate-900">Send Checklist In / மொழி தேர்வு</h3>
-      <p id="langModalSubtitle" class="text-xs text-slate-500">Choose customer's preferred language:</p>
-      <div class="grid grid-cols-1 gap-2">
-        <button onclick="confirmWhatsAppDocs('EN')" class="w-full py-3 rounded-xl font-bold text-sm bg-blue-700 text-white active:scale-95">English Checklist</button>
-        <button onclick="confirmWhatsAppDocs('TA')" class="w-full py-3 rounded-xl font-bold text-sm bg-emerald-600 text-white active:scale-95">தமிழ் (Tamil Checklist)</button>
-        <button onclick="closeLangModal()" class="w-full py-2 rounded-xl font-semibold text-xs bg-slate-100 text-slate-700">Cancel</button>
+  <div id="dndModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3">
+      <h3 class="font-bold text-base text-rose-700">Mark Customer as DND</h3>
+      <p class="text-xs text-slate-600">Call, WhatsApp, and SMS will be blocked independently of loan status.</p>
+      <input id="dndReason" type="text" placeholder="Reason (optional)" class="w-full border rounded-xl p-2.5 text-sm" />
+      <div class="flex justify-end gap-2"><button id="dndCancelBtn" class="px-4 py-2 bg-slate-100 rounded-xl text-sm">Cancel</button><button id="dndConfirmBtn" class="px-4 py-2 bg-rose-600 text-white font-bold rounded-xl text-sm">Confirm DND</button></div>
+    </div>
+  </div>
+
+  <div id="msgModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-2">
+    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 id="msgModalTitle" class="font-bold text-sm">Message Preview</h3>
+        <div class="flex gap-1">
+          <button id="msgLangEN" class="px-2.5 py-1 text-xs font-bold rounded bg-blue-100 text-blue-800">EN</button>
+          <button id="msgLangTA" class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-100 text-emerald-800">தமிழ்</button>
+        </div>
+      </div>
+      <textarea id="msgPreviewText" rows="6" class="w-full border rounded-xl p-2.5 text-xs"></textarea>
+      <div class="grid grid-cols-3 gap-2">
+        <button id="msgCancelBtn" class="py-2 bg-slate-100 rounded-xl text-xs font-semibold">Cancel</button>
+        <button id="msgSendWA" class="py-2 bg-green-600 text-white font-bold rounded-xl text-xs">WhatsApp</button>
+        <button id="msgSendSMS" class="py-2 bg-blue-600 text-white font-bold rounded-xl text-xs">SMS</button>
       </div>
     </div>
   </div>
 
-  <!-- Custom Toast Notification (replaces browser alert popups) -->
-  <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-xs text-center"></div>
+  <div id="toastBox" class="hidden"></div>
 
-  <!-- Bottom Navigation Bar -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t grid grid-cols-4 text-center z-30 shadow-lg">
-    <button onclick="switchTab('calls')" id="nav-calls" class="tab-active py-2.5 text-xs font-bold">Calls</button>
-    <button onclick="switchTab('emi')" id="nav-emi" class="py-2.5 text-xs font-bold text-slate-600">EMI / Paisa</button>
-    <button onclick="switchTab('guide')" id="nav-guide" class="py-2.5 text-xs font-bold text-slate-600">Guide</button>
-    <button onclick="switchTab('report')" id="nav-report" class="py-2.5 text-xs font-bold text-slate-600">Report</button>
-  </nav>
-
-  <!-- Firebase + App Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp, writeBatch
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDAebpEFb8zurOv3jzVHFkIgJnaA--p7Kg",
-      authDomain: "dsa-loan-desk.firebaseapp.com",
-      projectId: "dsa-loan-desk",
-      storageBucket: "dsa-loan-desk.firebasestorage.app",
-      messagingSenderId: "819916646114",
-      appId: "1:819916646114:web:6f8805ff632ab68f69e0bb"
-    };
-
-    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
-    let db = null;
-    let leads = [];
-    let currentFilter = 'TODAY';
-
-    const DOC_CHECKLISTS_EN = {
-      "Personal Loan (PL)": [
-        "1. Aadhaar Card",
-        "2. PAN Card",
-        "3. Photograph",
-        "4. Salary Slips – Last 6 Months",
-        "5. Salary Bank Account Statement – Last 1 Year",
-        "6. Personal Email ID",
-        "7. Official Email ID",
-        "8. Mobile Number",
-        "9. Reference Person's Contact Number",
-        "10. Company ID Card",
-        "11. Company Appointment Letter",
-        "12. Employment Vintage Proof"
-      ].join("\n"),
-      "Business / SME Loan": [
-        "1. Applicant Aadhaar Card",
-        "2. PAN Card",
-        "3. Photograph",
-        "4. Udyam Registration Certificate",
-        "5. GST Registration Certificate",
-        "6. GST Returns – Last 2 Years",
-        "7. Income Tax Returns (ITR) – Last 3 Years",
-        "8. Current Account Bank Statement",
-        "9. Savings Account Bank Statement"
-      ].join("\n"),
-      "Used Car Loan": [
-        "1. Applicant Aadhaar Card",
-        "2. PAN Card",
-        "3. Photographs – 2 Nos.",
-        "4. Bank Statement – Last 6 Months",
-        "5. Vehicle Registration Certificate (RC Book)",
-        "6. Business Proof"
-      ].join("\n"),
-      "Commercial Vehicle Loan": [
-        "1. Applicant Aadhaar Card",
-        "2. PAN Card",
-        "3. Photographs – 2 Nos.",
-        "4. Bank Statement – Last 6 Months",
-        "5. Own House Proof",
-        "6. Vehicle Registration Certificate (RC Book)"
-      ].join("\n"),
-      "Home Loan (HL)": [
-        "1. Applicant Aadhaar Card",
-        "2. PAN Card",
-        "3. Photographs – 2 Nos.",
-        "4. Bank Statement – Last 1 Year",
-        "5. Building Plan Approval",
-        "6. Property Documents",
-        "7. Chain Documents (Parent Documents)",
-        "8. Patta",
-        "9. FMS",
-        "10. Pathway Document",
-        "11. Encumbrance Certificate (EC) – From 01.01.1987 to Date",
-        "12. Business Proof / Salary Proof"
-      ].join("\n"),
-      "Purchase Loan": [
-        "1. Applicant Aadhaar Card",
-        "2. Co-applicant Aadhaar Card",
-        "3. Photographs",
-        "4. Seller's Aadhaar Card and PAN Card",
-        "5. Latest Property Tax Receipt",
-        "6. Business Proof",
-        "7. Seller's Property Documents",
-        "8. Bank Statement – Last 1 Year",
-        "9. Sale Agreement",
-        "10. Chain Documents (Parent Documents)",
-        "11. Patta",
-        "12. Field Measurement Book (FMB)",
-        "13. Encumbrance Certificate (EC) – From 01.01.1987 to Date"
-      ].join("\n"),
-      "Loan Against Property (LAP)": [
-        "1. Applicant Aadhaar Card",
-        "2. Co-applicant Aadhaar Card",
-        "3. Photographs – 2 Nos.",
-        "4. Latest Property Tax Receipt",
-        "5. Bank Statement – Last 1 Year",
-        "6. Udyam Registration Certificate",
-        "7. GST Registration Certificate",
-        "8. GST Returns – Last 2 Years",
-        "9. Income Tax Returns (ITR) – Last 2 Years",
-        "10. Property Documents",
-        "11. Chain Documents (Parent Documents)",
-        "12. Patta and FMB",
-        "13. Encumbrance Certificate (EC) – From 01.01.1987 to Date",
-        "14. Company ID Card",
-        "15. Appointment Letter",
-        "16. Salary Slips – Last 6 Months",
-        "17. Form 16"
-      ].join("\n"),
-      "Loan Against Vacant Land": [
-        "1. Applicant Aadhaar Card",
-        "2. Co-applicant Aadhaar Card",
-        "3. Photographs – 2 Nos.",
-        "4. Latest Property Tax Receipt",
-        "5. Vacant Land Documents",
-        "6. Chain Documents (Parent Documents)",
-        "7. Business Proof",
-        "8. GST Registration Certificate",
-        "9. GST Returns – Last 2 Years",
-        "10. Income Tax Returns (ITR) – Last 2 Years",
-        "11. Patta",
-        "12. Field Measurement Book (FMB)",
-        "13. Encumbrance Certificate (EC) – From 01.01.1981 to Date",
-        "14. Pathway Document"
-      ].join("\n")
-    };
-
-    const DOC_CHECKLISTS_TA = {
-      "Personal Loan (PL)": [
-        "1. ஆதார் அட்டை (Aadhaar Card)",
-        "2. பான் அட்டை (PAN Card)",
-        "3. பாஸ்போர்ட் அளவு புகைப்படம்",
-        "4. கடந்த 6 மாத சம்பள ரசீதுகள் (Salary Slips)",
-        "5. கடந்த 1 வருட சம்பள வங்கி கணக்கு அறிக்கை (Bank Statement)",
-        "6. தனிப்பட்ட மின்னஞ்சல் முகவரி (Personal Email ID)",
-        "7. அலுவலக மின்னஞ்சல் முகவரி (Official Email ID)",
-        "8. கைபேசி எண் (Mobile Number)",
-        "9. பரிந்துரையாளர் தொடர்பு எண் (Reference Number)",
-        "10. நிறுவன அடையாள அட்டை (Company ID Card)",
-        "11. பணி நியமனக் கடிதம் (Appointment Letter)",
-        "12. பணி அனுபவச் சான்று (Employment Vintage Proof)"
-      ].join("\n"),
-      "Business / SME Loan": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. பான் அட்டை (PAN Card)",
-        "3. புகைப்படம்",
-        "4. உதயம் பதிவுச் சான்றிதழ் (Udyam Certificate)",
-        "5. ஜி.எஸ்.டி பதிவுச் சான்றிதழ் (GST Certificate)",
-        "6. கடந்த 2 வருட ஜி.எஸ்.டி ரிட்டன்ஸ் (GST Returns)",
-        "7. கடந்த 3 வருட வருமான வரி கணக்கு (ITR)",
-        "8. நடப்பு கணக்கு வங்கி அறிக்கை (Current A/c Statement)",
-        "9. சேமிப்பு கணக்கு வங்கி அறிக்கை (Savings A/c Statement)"
-      ].join("\n"),
-      "Used Car Loan": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. பான் அட்டை (PAN Card)",
-        "3. புகைப்படங்கள் – 2",
-        "4. கடந்த 6 மாத வங்கி கணக்கு அறிக்கை",
-        "5. வாகனப் பதிவுச் சான்றிதழ் (RC Book)",
-        "6. தொழில் சான்று (Business Proof)"
-      ].join("\n"),
-      "Commercial Vehicle Loan": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. பான் அட்டை (PAN Card)",
-        "3. புகைப்படங்கள் – 2",
-        "4. கடந்த 6 மாத வங்கி கணக்கு அறிக்கை",
-        "5. சொந்த வீடு சான்று (Own House Proof)",
-        "6. வாகனப் பதிவுச் சான்றிதழ் (RC Book)"
-      ].join("\n"),
-      "Home Loan (HL)": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. பான் அட்டை (PAN Card)",
-        "3. புகைப்படங்கள் – 2",
-        "4. கடந்த 1 வருட வங்கி கணக்கு அறிக்கை",
-        "5. கட்டிட வரைபட அனுமதி (Building Plan Approval)",
-        "6. சொத்து ஆவணங்கள் (Property Documents)",
-        "7. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
-        "8. பட்டா (Patta)",
-        "9. எப்.எம்.எஸ் / எப்.எம்.பி (FMS)",
-        "10. பாதை ஆவணம் (Pathway Document)",
-        "11. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1987 முதல் இன்று வரை",
-        "12. தொழில் சான்று / சம்பளச் சான்று"
-      ].join("\n"),
-      "Purchase Loan": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. இணை விண்ணப்பதாரர் ஆதார் அட்டை",
-        "3. புகைப்படங்கள்",
-        "4. விற்பனையாளர் ஆதார் மற்றும் பான் அட்டை",
-        "5. சமீபத்திய சொத்து வரி ரசீது",
-        "6. தொழில் சான்று (Business Proof)",
-        "7. விற்பனையாளர் சொத்து ஆவணங்கள்",
-        "8. கடந்த 1 வருட வங்கி கணக்கு அறிக்கை",
-        "9. விற்பனை ஒப்பந்தம் (Sale Agreement)",
-        "10. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
-        "11. பட்டா (Patta)",
-        "12. நில அளவை புத்தகம் (FMB)",
-        "13. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1987 முதல் இன்று வரை"
-      ].join("\n"),
-      "Loan Against Property (LAP)": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. இணை விண்ணப்பதாரர் ஆதார் அட்டை",
-        "3. புகைப்படங்கள் – 2",
-        "4. சமீபத்திய சொத்து வரி ரசீது",
-        "5. கடந்த 1 வருட வங்கி கணக்கு அறிக்கை",
-        "6. உதயம் பதிவுச் சான்றிதழ் (Udyam Certificate)",
-        "7. ஜி.எஸ்.டி பதிவுச் சான்றிதழ் (GST Certificate)",
-        "8. கடந்த 2 வருட ஜி.எஸ்.டி ரிட்டன்ஸ் (GST Returns)",
-        "9. கடந்த 2 வருட வருமான வரி கணக்கு (ITR)",
-        "10. சொத்து ஆவணங்கள் (Property Documents)",
-        "11. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
-        "12. பட்டா மற்றும் எப்.எம்.பி (Patta & FMB)",
-        "13. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1987 முதல் இன்று வரை",
-        "14. நிறுவன அடையாள அட்டை (Company ID Card)",
-        "15. பணி நியமனக் கடிதம் (Appointment Letter)",
-        "16. கடந்த 6 மாத சம்பள ரசீதுகள் (Salary Slips)",
-        "17. படிவம் 16 (Form 16)"
-      ].join("\n"),
-      "Loan Against Vacant Land": [
-        "1. விண்ணப்பதாரர் ஆதார் அட்டை",
-        "2. இணை விண்ணப்பதாரர் ஆதார் அட்டை",
-        "3. புகைப்படங்கள் – 2",
-        "4. சமீபத்திய சொத்து வரி ரசீது",
-        "5. காலி மனை ஆவணங்கள் (Vacant Land Documents)",
-        "6. மூல ஆவணங்கள் / தாய் பத்திரம் (Parent Documents)",
-        "7. தொழில் சான்று (Business Proof)",
-        "8. ஜி.எஸ்.டி பதிவுச் சான்றிதழ் (GST Certificate)",
-        "9. கடந்த 2 வருட ஜி.எஸ்.டி ரிட்டன்ஸ் (GST Returns)",
-        "10. கடந்த 2 வருட வருமான வரி கணக்கு (ITR)",
-        "11. பட்டா (Patta)",
-        "12. நில அளவை புத்தகம் (FMB)",
-        "13. வில்லங்கச் சான்றிதழ் (EC) – 01.01.1981 முதல் இன்று வரை",
-        "14. பாதை ஆவணம் (Pathway Document)"
-      ].join("\n")
-    };
-
-    const LOAN_PRESETS = {
-      "Personal Loan (PL)": { amt: 300000, rate: 14, months: 36 },
-      "Business / SME Loan": { amt: 500000, rate: 15, months: 36 },
-      "Used Car Loan": { amt: 400000, rate: 14.5, months: 48 },
-      "Commercial Vehicle Loan": { amt: 1200000, rate: 13.5, months: 60 },
-      "Home Loan (HL)": { amt: 2500000, rate: 9.0, months: 240 },
-      "Purchase Loan": { amt: 1500000, rate: 10.5, months: 120 },
-      "Loan Against Property (LAP)": { amt: 1500000, rate: 11.0, months: 120 },
-      "Loan Against Vacant Land": { amt: 1000000, rate: 10.5, months: 120 }
-    };
-
-    const todayStr = () => new Date().toISOString().split('T')[0];
-
-    function setStatus(msg) {
-      document.getElementById('syncStatus').textContent = msg;
-    }
-
-    if (isConfigured) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      setStatus("Live Cloud Sync (Firestore)");
-      const q = query(collection(db, "dsa_leads"), orderBy("updatedAt", "desc"));
-      onSnapshot(q, (snap) => {
-        leads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderLeads();
-        renderReport();
-      }, (err) => {
-        console.error(err);
-        setStatus("Sync Error - check Firestore rules");
-      });
-    } else {
-      setStatus("Local Mode (paste Firebase config to sync)");
-      leads = JSON.parse(localStorage.getItem("dsa_leads_local") || "[]");
-      renderLeads();
-      renderReport();
-    }
-
-    function persistLocal() {
-      localStorage.setItem("dsa_leads_local", JSON.stringify(leads));
-      renderLeads();
-      renderReport();
-    }
-
-    function cleanPhone(p) {
-      return String(p || "").replace(/\D/g, "").slice(-10);
-    }
-
-    function extractPhones(raw) {
-      const matches = String(raw || "").match(/[6-9]\d{9}/g) || [];
-      const unique = [...new Set(matches)];
-      return {
-        primary: unique[0] || "",
-        alt: unique.slice(1).join(", ")
-      };
-    }
-
-    function formatINR(n) {
-      return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-    }
-
-    // ==================== RENDER LEADS ====================
-    window.setFilter = function(f) {
-      currentFilter = f;
-      document.querySelectorAll(".filter-chip").forEach(btn => {
-        const active = btn.dataset.filter === f;
-        btn.className = active
-          ? "filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-blue-700 text-white"
-          : "filter-chip shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border";
-      });
-      renderLeads();
-    };
-
-    function renderLeads() {
-      const container = document.getElementById("leadList");
-      const today = todayStr();
-      const filtered = leads.filter(l => {
-        if (l.dnd && currentFilter !== "ALL") return false;
-        if (currentFilter === "TODAY") {
-          return !["Disbursed", "Closed", "Not Interested"].includes(l.status)
-            && (!l.nextFollowup || l.nextFollowup <= today);
-        }
-        if (currentFilter === "NEW") return l.status === "New";
-        if (currentFilter === "NOT_ANSWERED") return l.status === "Not Answered";
-        if (currentFilter === "INTERESTED") return l.status === "Interested";
-        if (currentFilter === "DECIDE") return l.status === "Decide Later";
-        if (currentFilter === "FUTURE") return l.status === "Future Requirement";
-        if (currentFilter === "DOCS") return l.status === "Docs Received";
-        if (currentFilter === "LOGGED") return ["Logged In", "Sanctioned"].includes(l.status);
-        if (currentFilter === "DISBURSED") return l.status === "Disbursed";
-        if (currentFilter === "NOT_INTERESTED") return l.status === "Not Interested";
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm">No leads in this view. Tap <b>+ Add Lead</b> or upload a sheet in <b>Report</b>.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(l => `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border ${l.dnd ? 'border-red-300 opacity-60' : 'border-slate-200'} space-y-3">
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <span>${l.name}</span>
-                <button onclick="openEditLeadModal('${l.id}')" class="text-xs font-normal text-blue-600 underline">Edit</button>
-              </h3>
-              <p class="text-xs font-semibold text-blue-700">${l.loanType} • ${formatINR(l.amount)} ${l.bank ? '• ' + l.bank : ''}</p>
-              <p class="text-xs text-slate-500 mt-0.5">${l.notes || 'No notes yet'}</p>
-            </div>
-            <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">${l.status}</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <a href="tel:+91${cleanPhone(l.phone)}" class="bg-blue-600 text-white text-center font-bold py-2.5 rounded-xl text-sm active:scale-95">
-              Call ${cleanPhone(l.phone)}
-            </a>
-            <button onclick="sendWhatsApp('${l.id}', 'DOCS')" class="bg-green-600 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95">
-              Send Docs List
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="sendWhatsApp('${l.id}', 'REMINDER')" class="bg-green-50 text-green-800 border border-green-200 font-semibold py-1.5 rounded-lg text-xs">
-              Docs Reminder
-            </button>
-            <button onclick="sendWhatsApp('${l.id}', 'CALLBACK')" class="bg-slate-50 text-slate-700 border font-semibold py-1.5 rounded-lg text-xs">
-              Callback Msg
-            </button>
-          </div>
-
-          <!-- Call Outcome Row -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
-            <button onclick="setOutcome('${l.id}', 'Interested', 1)" class="bg-emerald-600 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Interested</button>
-            <button onclick="setOutcome('${l.id}', 'Not Answered', 1)" class="bg-slate-600 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Not Answered</button>
-            <button onclick="setOutcome('${l.id}', 'Decide Later', 3)" class="bg-amber-400 text-amber-950 font-bold py-2 rounded-lg text-[11px] active:scale-95">Decide Later (3d)</button>
-            <button onclick="setOutcome('${l.id}', 'Future Requirement', 30)" class="bg-sky-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Future Req (30d)</button>
-            <button onclick="setOutcome('${l.id}', 'Not Interested', 0)" class="col-span-2 sm:col-span-1 bg-rose-500 text-white font-bold py-2 rounded-lg text-[11px] active:scale-95">Not Interested</button>
-          </div>
-
-          <!-- Pipeline Row -->
-          <div class="grid grid-cols-4 gap-1.5">
-            <button onclick="updateLead('${l.id}', { status: 'Docs Received', nextFollowup: '${addDays(1)}' })" class="bg-emerald-100 text-emerald-900 font-bold py-2 rounded-lg text-[11px]">Docs Recd</button>
-            <button onclick="updateLead('${l.id}', { nextFollowup: '${addDays(1)}' })" class="bg-amber-100 text-amber-900 font-bold py-2 rounded-lg text-[11px]">Call Tmrw</button>
-            <button onclick="updateLead('${l.id}', { status: 'Logged In', nextFollowup: '${addDays(2)}' })" class="bg-indigo-100 text-indigo-900 font-bold py-2 rounded-lg text-[11px]">Logged In</button>
-            <button onclick="updateLead('${l.id}', { status: 'Disbursed' })" class="bg-purple-100 text-purple-900 font-bold py-2 rounded-lg text-[11px]">Disbursed</button>
-          </div>
-
-          <div class="flex justify-between items-center text-[11px] text-slate-500 pt-1 border-t">
-            <span>Next Follow-up: <b>${l.nextFollowup || 'Today'}</b></span>
-            <button onclick="updateLead('${l.id}', { status: 'Closed', dnd: true })" class="text-red-600 font-semibold">Mark DND / Close</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function addDays(d) {
-      const dt = new Date();
-      dt.setDate(dt.getDate() + d);
-      return dt.toISOString().split('T')[0];
-    }
-
-    window.updateLead = async function(id, patch) {
-      if (isConfigured && db) {
-        await updateDoc(doc(db, "dsa_leads", id), { ...patch, updatedAt: serverTimestamp() });
-      } else {
-        const idx = leads.findIndex(x => x.id === id);
-        if (idx > -1) leads[idx] = { ...leads[idx], ...patch };
-        persistLocal();
-      }
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById("toastBox");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
-    }
-
-    let customModalCallback = null;
-
-    function openCustomModal({ title, subtitle = "", value = "", placeholder = "", inputLabel = "", showLoanFields = false, loanType = "Personal Loan", loanAmount = "", onConfirm }) {
-      document.getElementById("cmTitle").textContent = title;
-      const subEl = document.getElementById("cmSubtitle");
-      if (subtitle) {
-        subEl.textContent = subtitle;
-        subEl.classList.remove("hidden");
-      } else {
-        subEl.classList.add("hidden");
-      }
-
-      const loanBox = document.getElementById("cmLoanFields");
-      if (showLoanFields) {
-        loanBox.classList.remove("hidden");
-        document.getElementById("cmLoanType").value = loanType || "Personal Loan";
-        document.getElementById("cmLoanAmount").value = loanAmount || "";
-      } else {
-        loanBox.classList.add("hidden");
-      }
-
-      const lblEl = document.getElementById("cmInputLabel");
-      if (inputLabel) {
-        lblEl.textContent = inputLabel;
-        lblEl.classList.remove("hidden");
-      } else {
-        lblEl.classList.add("hidden");
-      }
-
-      const inp = document.getElementById("cmInput");
-      inp.value = value;
-      inp.placeholder = placeholder;
-      customModalCallback = onConfirm;
-      document.getElementById("customModal").classList.remove("hidden");
-      setTimeout(() => (showLoanFields ? document.getElementById("cmLoanAmount").focus() : inp.focus()), 50);
-    }
-
-    window.closeCustomModal = function() {
-      document.getElementById("customModal").classList.add("hidden");
-      customModalCallback = null;
-    };
-
-    window.confirmCustomModal = async function() {
-      const val = document.getElementById("cmInput").value;
-      const loanType = document.getElementById("cmLoanType").value;
-      const loanAmount = Number(document.getElementById("cmLoanAmount").value) || 0;
-      const cb = customModalCallback;
-      closeCustomModal();
-      if (cb) await cb({ val, loanType, loanAmount });
-    };
-
-    window.renameLead = function(id) {
-      const l = leads.find(x => x.id === id);
-      if (!l) return;
-      openCustomModal({
-        title: "Edit Customer Name",
-        value: l.name,
-        placeholder: "Enter customer name",
-        onConfirm: async ({ val }) => {
-          if (val && val.trim() !== "") {
-            await updateLead(id, { name: val.trim() });
-            showToast("Name updated");
-          }
-        }
-      });
-    };
-
-    window.setOutcome = async function(id, status, daysAhead) {
-      const l = leads.find(x => x.id === id);
-      if (status === "Not Interested") {
-        await updateLead(id, { status: "Not Interested", nextFollowup: "" });
-        showToast("Marked Not Interested");
-        return;
-      }
-      if (status === "Not Answered") {
-        const attempts = ((l && l.attemptCount) || 0) + 1;
-        await updateLead(id, { status: "Not Answered", attemptCount: attempts, nextFollowup: addDays(daysAhead) });
-        showToast(`Not Answered (Attempt #${attempts})`);
-        return;
-      }
-      if (status === "Interested") {
-        openCustomModal({
-          title: "Interested — Loan Details",
-          subtitle: "Select the loan type & required amount:",
-          showLoanFields: true,
-          loanType: (l && l.loanType) || "Personal Loan",
-          loanAmount: (l && l.amount) ? l.amount : "",
-          inputLabel: "Optional Note",
-          value: "",
-          placeholder: "e.g., Salaried ₹35k, send docs list",
-          onConfirm: async ({ val, loanType, loanAmount }) => {
-            const patch = {
-              status: "Interested",
-              loanType,
-              amount: loanAmount,
-              nextFollowup: addDays(daysAhead)
-            };
-            if (val && val.trim() !== "") {
-              patch.notes = l && l.notes ? `${l.notes} | ${val.trim()}` : val.trim();
-            }
-            await updateLead(id, patch);
-            showToast("Saved as Interested");
-          }
-        });
-        return;
-      }
-      openCustomModal({
-        title: status,
-        subtitle: "Optional note (leave blank to skip):",
-        value: "",
-        placeholder: "e.g., Asked to call after 5 PM",
-        onConfirm: async ({ val }) => {
-          const patch = { status, nextFollowup: addDays(daysAhead) };
-          if (val && val.trim() !== "") {
-            patch.notes = l && l.notes ? `${l.notes} | ${val.trim()}` : val.trim();
-          }
-          await updateLead(id, patch);
-          showToast(`Marked as ${status}`);
-        }
-      });
-    };
-
-    window.openEditLeadModal = function(id) {
-      const l = leads.find(x => x.id === id);
-      if (!l) return;
-      document.getElementById("eLeadId").value = l.id;
-      document.getElementById("eName").value = l.name || "";
-      document.getElementById("ePhone").value = cleanPhone(l.phone);
-      document.getElementById("eLoanType").value = l.loanType || "Personal Loan (PL)";
-      document.getElementById("eStatus").value = l.status || "New";
-      document.getElementById("eFollowup").value = l.nextFollowup || todayStr();
-      document.getElementById("eAmount").value = l.amount || 0;
-      document.getElementById("eBank").value = l.bank || "";
-      document.getElementById("eNotes").value = l.notes || "";
-      document.getElementById("editLeadModal").classList.remove("hidden");
-    };
-
-    window.closeEditLeadModal = () => document.getElementById("editLeadModal").classList.add("hidden");
-
-    window.saveEditedLead = async function() {
-      const id = document.getElementById("eLeadId").value;
-      const name = document.getElementById("eName").value.trim();
-      const phone = cleanPhone(document.getElementById("ePhone").value);
-      if (!name || phone.length < 10) return showToast("Enter a valid name and 10-digit mobile number.");
-
-      const status = document.getElementById("eStatus").value;
-      const patch = {
-        name,
-        phone,
-        loanType: document.getElementById("eLoanType").value,
-        status,
-        nextFollowup: document.getElementById("eFollowup").value || "",
-        amount: Number(document.getElementById("eAmount").value) || 0,
-        bank: document.getElementById("eBank").value.trim(),
-        notes: document.getElementById("eNotes").value.trim(),
-        dnd: status === "Closed"
-      };
-      await updateLead(id, patch);
-      closeEditLeadModal();
-      showToast("Lead updated");
-    };
-
-    window.deleteLeadConfirm = async function() {
-      const id = document.getElementById("eLeadId").value;
-      if (!id) return;
-      if (isConfigured && db) {
-        await deleteDoc(doc(db, "dsa_leads", id));
-      } else {
-        leads = leads.filter(x => x.id !== id);
-        persistLocal();
-      }
-      closeEditLeadModal();
-      showToast("Lead deleted");
-    };
-
-    let pendingWhatsAppLeadId = null;
-
-    window.sendWhatsApp = function(id, mode) {
-      const l = leads.find(x => x.id === id);
-      if (!l) return;
-      if (mode === "DOCS") {
-        pendingWhatsAppLeadId = id;
-        document.getElementById("langModalSubtitle").textContent = `${l.loanType} — choose language:`;
-        document.getElementById("langModal").classList.remove("hidden");
-        return;
-      }
-      const phone = "91" + cleanPhone(l.phone);
-      let text = "";
-      if (mode === "REMINDER") {
-        text = `Vanakkam ${l.name}, gentle reminder to share your pending documents for your *${l.loanType}* file so we can submit it to the bank quickly.`;
-      } else {
-        text = `Vanakkam ${l.name}, I tried reaching you regarding your *${l.loanType}* enquiry. Please let me know a convenient time to call you back.`;
-      }
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
-    };
-
-    window.closeLangModal = function() {
-      document.getElementById("langModal").classList.add("hidden");
-      pendingWhatsAppLeadId = null;
-    };
-
-    window.confirmWhatsAppDocs = function(lang) {
-      const l = leads.find(x => x.id === pendingWhatsAppLeadId);
-      closeLangModal();
-      if (!l) return;
-      const phone = "91" + cleanPhone(l.phone);
-      const list = lang === "TA"
-        ? (DOC_CHECKLISTS_TA[l.loanType] || DOC_CHECKLISTS_TA["Personal Loan (PL)"])
-        : (DOC_CHECKLISTS_EN[l.loanType] || DOC_CHECKLISTS_EN["Personal Loan (PL)"]);
-      const text = lang === "TA"
-        ? `வணக்கம் ${l.name},\n\nஉங்கள் *${l.loanType}* (${formatINR(l.amount)}) விண்ணப்பத்திற்கு தேவையான ஆவணங்கள்:\n\n${list}\n\nஇவற்றை எங்களுக்கு அனுப்பினால் உடனே வங்கியில் பரிசீலனை தொடங்கலாம்.`
-        : `Vanakkam ${l.name},\n\nThank you for speaking with us regarding your *${l.loanType}* (${formatINR(l.amount)}).\n\nPlease share these documents to start processing:\n\n${list}`;
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
-    };
-
-    // ==================== ADD LEAD MODAL ====================
-    window.openAddLeadModal = () => document.getElementById("leadModal").classList.remove("hidden");
-    window.closeAddLeadModal = () => document.getElementById("leadModal").classList.add("hidden");
-
-    window.saveNewLead = async function() {
-      const name = document.getElementById("mName").value.trim();
-      const phone = cleanPhone(document.getElementById("mPhone").value);
-      if (!name || phone.length < 10) return showToast("Enter a valid name and 10-digit phone number.");
-      if (leads.some(l => cleanPhone(l.phone) === phone)) return showToast("Duplicate! This mobile number already exists.");
-
-      const payload = {
-        name, phone,
-        loanType: document.getElementById("mLoanType").value,
-        amount: Number(document.getElementById("mAmount").value) || 0,
-        bank: document.getElementById("mBank").value.trim(),
-        notes: document.getElementById("mNotes").value.trim(),
-        status: "New", nextFollowup: todayStr(), dnd: false
-      };
-
-      if (isConfigured && db) {
-        await addDoc(collection(db, "dsa_leads"), { ...payload, updatedAt: serverTimestamp() });
-      } else {
-        leads.unshift({ id: "loc-" + Date.now(), ...payload });
-        persistLocal();
-      }
-      ["mName", "mPhone", "mAmount", "mBank", "mNotes"].forEach(id => document.getElementById(id).value = "");
-      closeAddLeadModal();
-    };
-
-    // ==================== EMI, PAISA & FOIR CALCULATORS ====================
-    window.applyLoanPreset = function() {
-      const p = LOAN_PRESETS[document.getElementById("calcLoanType").value];
-      if (!p) return;
-      document.getElementById("emiAmount").value = p.amt;
-      document.getElementById("emiRate").value = p.rate;
-      document.getElementById("emiMonths").value = p.months;
-      calculateEMI();
-    };
-
-    window.calculateEMI = function() {
-      const P = Number(document.getElementById("emiAmount").value) || 0;
-      const annual = Number(document.getElementById("emiRate").value) || 0;
-      const n = Math.max(1, Number(document.getElementById("emiMonths").value) || 1);
-      const r = annual / 12 / 100;
-      const emi = r > 0 ? (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : P / n;
-      const total = emi * n;
-      const interest = total - P;
-
-      document.getElementById("outEMI").textContent = formatINR(emi);
-      document.getElementById("outInterest").textContent = formatINR(interest);
-      document.getElementById("outTotal").textContent = formatINR(total);
-
-      const paisa = annual / 12;
-      document.getElementById("outPaisa").textContent = `₹${paisa.toFixed(2)} (${Math.round(paisa * 100)} Paisa)`;
-
-      let bal = P;
-      const rows = [];
-      for (let i = 1; i <= n; i++) {
-        const intr = bal * r;
-        const princ = Math.min(bal, emi - intr);
-        const close = Math.max(0, bal - princ);
-        rows.push(`<tr><td class="p-2 text-left">${i}</td><td class="p-2">${Math.round(bal).toLocaleString('en-IN')}</td><td class="p-2">${Math.round(princ).toLocaleString('en-IN')}</td><td class="p-2">${Math.round(intr).toLocaleString('en-IN')}</td><td class="p-2 font-semibold">${Math.round(close).toLocaleString('en-IN')}</td></tr>`);
-        bal = close;
-      }
-      document.getElementById("scheduleBody").innerHTML = rows.join("");
-      calcFOIR();
-    };
-
-    window.toggleSchedule = () => document.getElementById("scheduleWrap").classList.toggle("hidden");
-
-    window.sendEmiQuoteWA = function() {
-      const type = document.getElementById("calcLoanType").value;
-      const amt = document.getElementById("emiAmount").value;
-      const rate = document.getElementById("emiRate").value;
-      const mo = document.getElementById("emiMonths").value;
-      const emi = document.getElementById("outEMI").textContent;
-      const paisa = document.getElementById("outPaisa").textContent;
-      const msg = `Loan Estimate (${type})\nAmount: ${formatINR(amt)}\nRate: ${rate}% p.a. (${paisa})\nTenure: ${mo} months\n*Approx. EMI: ${emi}/month*\n\nReply YES to check eligibility & proceed.`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
-    };
-
-    window.paisaToAnnual = () => {
-      const p = Number(document.getElementById("convPaisa").value) || 0;
-      document.getElementById("convAnnual").value = (p * 12).toFixed(2);
-    };
-    window.annualToPaisa = () => {
-      const a = Number(document.getElementById("convAnnual").value) || 0;
-      document.getElementById("convPaisa").value = (a / 12).toFixed(2);
-    };
-    window.calcFlatToReducing = () => {
-      const f = Number(document.getElementById("flatRate").value) || 0;
-      document.getElementById("outReducing").textContent = (f * 1.84).toFixed(1) + "%";
-    };
-
-    window.calcFOIR = function() {
-      const inc = Number(document.getElementById("foirIncome").value) || 0;
-      const exist = Number(document.getElementById("foirExisting").value) || 0;
-      const cap = Math.max(0, (inc * 0.50) - exist);
-      const annual = Number(document.getElementById("emiRate").value) || 12;
-      const n = Math.max(1, Number(document.getElementById("emiMonths").value) || 36);
-      const r = annual / 12 / 100;
-      const maxLoan = r > 0 ? cap * ((Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n))) : cap * n;
-      document.getElementById("outFoirEMI").textContent = `${formatINR(cap)} / mo`;
-      document.getElementById("outFoirLoan").textContent = formatINR(maxLoan);
-    };
-
-    // ==================== REPORT & EXPORT ====================
-    function renderReport() {
-      const total = leads.length;
-      const interested = leads.filter(l => l.status === "Interested").length;
-      const notAnswered = leads.filter(l => l.status === "Not Answered").length;
-      const decideLater = leads.filter(l => l.status === "Decide Later").length;
-      const futureReq = leads.filter(l => l.status === "Future Requirement").length;
-      const docs = leads.filter(l => l.status === "Docs Received").length;
-      const logged = leads.filter(l => ["Logged In", "Sanctioned"].includes(l.status)).length;
-      const disbursed = leads.filter(l => l.status === "Disbursed");
-      const disbSum = disbursed.reduce((s, l) => s + (Number(l.amount) || 0), 0);
-
-      document.getElementById("reportCards").innerHTML = `
-        <div class="bg-slate-50 border rounded-xl p-3"><p class="text-xs text-slate-600">Total Leads</p><p class="text-2xl font-extrabold">${total}</p></div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-xs text-emerald-800">Interested</p><p class="text-2xl font-extrabold text-emerald-900">${interested}</p></div>
-        <div class="bg-slate-100 border border-slate-300 rounded-xl p-3"><p class="text-xs text-slate-700">Not Answered</p><p class="text-2xl font-extrabold text-slate-900">${notAnswered}</p></div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><p class="text-xs text-amber-800">Decide Later</p><p class="text-2xl font-extrabold text-amber-900">${decideLater}</p></div>
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3"><p class="text-xs text-sky-800">Future Req</p><p class="text-2xl font-extrabold text-sky-900">${futureReq}</p></div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-xs text-emerald-800">Docs Received</p><p class="text-2xl font-extrabold text-emerald-900">${docs}</p></div>
-        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3"><p class="text-xs text-indigo-800">Logged In / Bank</p><p class="text-2xl font-extrabold text-indigo-900">${logged}</p></div>
-        <div class="col-span-2 bg-purple-50 border border-purple-200 rounded-xl p-3 flex justify-between items-center"><p class="text-xs text-purple-800 font-semibold">Disbursed (${disbursed.length})</p><p class="text-lg font-extrabold text-purple-900">${formatINR(disbSum)}</p></div>
-      `;
-    }
-
-    window.exportCSV = function() {
-      const headers = ["Name", "Phone", "Loan Type", "Amount", "Bank", "Status", "Next Followup", "Notes"];
-      const rows = leads.map(l => headers.map(h => {
-        const key = { "Name": "name", "Phone": "phone", "Loan Type": "loanType", "Amount": "amount", "Bank": "bank", "Status": "status", "Next Followup": "nextFollowup", "Notes": "notes" }[h];
-        return `"${String(l[key] || "").replace(/"/g, '""')}"`;
-      }).join(","));
-      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `dsa_leads_${todayStr()}.csv`;
-      a.click();
-    };
-
-    // ==================== BULK EXCEL / CSV UPLOAD ====================
-    let pendingBulkLeads = [];
-
-    function pickField(row, keys) {
-      const lowerMap = {};
-      Object.keys(row).forEach(k => lowerMap[k.trim().toLowerCase()] = row[k]);
-      for (const k of keys) {
-        if (lowerMap[k] !== undefined && lowerMap[k] !== null && String(lowerMap[k]).trim() !== "") {
-          return String(lowerMap[k]).trim();
-        }
-      }
-      return "";
-    }
-
-    function normalizeLoanType(raw) {
-      const s = String(raw || "").toLowerCase();
-      if (s.includes("housing") || s.includes("home") || s === "hl") return "Housing Loan";
-      if (s.includes("lap") || s.includes("against property")) return "Loan Against Property";
-      if (s.includes("land") || s.includes("plot")) return "Vacant Land Loan";
-      if (s.includes("commercial") || s.includes("cv") || s.includes("truck") || s.includes("auto")) return "Commercial Vehicle Loan";
-      if (s.includes("used car") || s.includes("pre-owned") || s.includes("second")) return "Used Car Loan";
-      if (s.includes("vehicle") || s.includes("car") || s.includes("bike") || s.includes("2w")) return "Vehicle Loan";
-      if (s.includes("purchase") || s.includes("consumer") || s.includes("equipment")) return "Purchase Loan";
-      return "Personal Loan";
-    }
-
-    window.downloadSampleTemplate = function() {
-      const sample = [
-        { "Unique ID": "1298", "Lead Date": "27/10/26", "Customer Name": "MUTHURAMALINGAM", "Contact No": "8248675141 9751248123", Location: "MADURAI", Area: "POOVANTHI" },
-        { "Unique ID": "1303", "Lead Date": "02/11/26", "Customer Name": "SELVARAJ", "Contact No": "9944805210", Location: "MADURAI", Area: "PERUNGUDI" }
-      ];
-      const ws = XLSX.utils.json_to_sheet(sample);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Lead Master");
-      XLSX.writeFile(wb, "DSA_Lead_Master_Template.xlsx");
-    };
-
-    window.previewBulkFile = function(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const progressEl = document.getElementById("bulkProgress");
-      progressEl.classList.add("hidden");
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames.find(n => n.toLowerCase().includes("lead")) || workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-
-        const existingPhones = new Set(leads.map(l => cleanPhone(l.phone)));
-        const seenInFile = new Set();
-        pendingBulkLeads = [];
-        let dupCount = 0;
-        let invalidCount = 0;
-
-        for (const r of rows) {
-          const name = pickField(r, ["customer name", "name", "customer", "applicant"]);
-          const rawPhone = pickField(r, ["contact no", "contact number", "contact", "phone", "mobile", "mobile number", "phone number", "number"]);
-          const { primary: phone, alt } = extractPhones(rawPhone);
-
-          if (!phone) {
-            invalidCount++;
-            continue;
-          }
-          if (existingPhones.has(phone) || seenInFile.has(phone)) {
-            dupCount++;
-            continue;
-          }
-          seenInFile.add(phone);
-
-          const uniqueId = pickField(r, ["unique id", "lead id", "id"]);
-          const leadDate = pickField(r, ["lead date", "date"]);
-          const location = pickField(r, ["location", "city"]);
-          const area = pickField(r, ["area", "locality"]);
-          const extraNotes = pickField(r, ["notes", "remarks", "comment", "comments"]);
-
-          const noteParts = [];
-          if (uniqueId) noteParts.push(`ID: ${uniqueId}`);
-          if (location || area) noteParts.push([location, area].filter(Boolean).join(" - "));
-          if (alt) noteParts.push(`Alt: ${alt}`);
-          if (leadDate) noteParts.push(`Lead Date: ${leadDate}`);
-          if (extraNotes) noteParts.push(extraNotes);
-
-          const rawAmt = pickField(r, ["amount", "loan amount", "req amount", "requested amount"]).replace(/[^\d.]/g, "");
-          pendingBulkLeads.push({
-            name: name || "Customer " + phone.slice(-4),
-            phone,
-            loanType: normalizeLoanType(pickField(r, ["loan type", "product", "type", "loan"])),
-            amount: Number(rawAmt) || 0,
-            bank: pickField(r, ["bank", "lender", "nbfc"]),
-            notes: noteParts.join(" | "),
-            status: "New",
-            nextFollowup: todayStr(),
-            dnd: false
-          });
-        }
-
-        document.getElementById("bulkStats").innerHTML =
-          `Sheet: <b>${sheetName}</b><br>` +
-          `Ready to upload: <b>${pendingBulkLeads.length}</b> new leads<br>` +
-          `Duplicates skipped: <b>${dupCount}</b> &nbsp;|&nbsp; Blank/Invalid skipped: <b>${invalidCount}</b>`;
-        document.getElementById("bulkConfirmBtn").disabled = pendingBulkLeads.length === 0;
-        document.getElementById("bulkConfirmBtn").classList.toggle("opacity-50", pendingBulkLeads.length === 0);
-        document.getElementById("bulkPreviewBox").classList.remove("hidden");
-      };
-      reader.readAsArrayBuffer(file);
-    };
-
-    // ==================== IMAGE / SCREENSHOT OCR PARSER ====================
-    window.parseLeadsFromImage = async function(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const statusEl = document.getElementById("ocrStatus");
-      statusEl.classList.remove("hidden");
-      statusEl.textContent = "Reading image... (first run takes ~5–10 sec)";
-
-      try {
-        const result = await Tesseract.recognize(file, "eng", {
-          logger: (m) => {
-            if (m.status === "recognizing text") {
-              statusEl.textContent = `Scanning image: ${Math.round(m.progress * 100)}%`;
-            }
-          }
-        });
-
-        const lines = result.data.text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        const existingPhones = new Set(leads.map(l => cleanPhone(l.phone)));
-        const seenInImage = new Set();
-        pendingBulkLeads = [];
-        let dupCount = 0;
-
-        for (const line of lines) {
-          const phones = line.match(/[6-9]\d{9}/g) || [];
-          if (phones.length === 0) continue;
-
-          const primary = phones[0];
-          const alt = [...new Set(phones.slice(1))].join(", ");
-
-          if (existingPhones.has(primary) || seenInImage.has(primary)) {
-            dupCount++;
-            continue;
-          }
-          seenInImage.add(primary);
-
-          const beforePhone = line.split(primary)[0] || "";
-          let nameClean = beforePhone
-            .replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}\b/g, " ")
-            .replace(/[^A-Za-z\s]/g, " ")
-            .replace(/\s+/g, " ")
-            .trim();
-
-          const words = nameClean.split(" ");
-          while (words.length > 1 && words[0].length <= 2) {
-            words.shift();
-          }
-          nameClean = words.join(" ").trim();
-
-          pendingBulkLeads.push({
-            name: nameClean.length >= 2 ? nameClean : "Customer " + primary.slice(-4),
-            phone: primary,
-            loanType: "Personal Loan",
-            amount: 0,
-            bank: "",
-            notes: alt ? `Parsed from image | Alt: ${alt}` : "Parsed from image",
-            status: "New",
-            nextFollowup: todayStr(),
-            dnd: false
-          });
-        }
-
-        document.getElementById("bulkStats").innerHTML =
-          `Image OCR complete<br>` +
-          `Ready to upload: <b>${pendingBulkLeads.length}</b> new leads<br>` +
-          `Duplicates skipped: <b>${dupCount}</b>`;
-        document.getElementById("bulkConfirmBtn").disabled = pendingBulkLeads.length === 0;
-        document.getElementById("bulkConfirmBtn").classList.toggle("opacity-50", pendingBulkLeads.length === 0);
-        document.getElementById("bulkPreviewBox").classList.remove("hidden");
-        statusEl.textContent = "Scan complete — review the count below and tap Upload.";
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = "Could not read the image. Try a clearer, cropped screenshot.";
-      } finally {
-        event.target.value = "";
-      }
-    };
-
-    window.commitBulkUpload = async function() {
-      if (pendingBulkLeads.length === 0) return;
-      const btn = document.getElementById("bulkConfirmBtn");
-      const progressEl = document.getElementById("bulkProgress");
-      btn.disabled = true;
-      btn.textContent = "Uploading...";
-      progressEl.classList.remove("hidden");
-
-      try {
-        if (isConfigured && db) {
-          const CHUNK = 450;
-          for (let i = 0; i < pendingBulkLeads.length; i += CHUNK) {
-            const batch = writeBatch(db);
-            const slice = pendingBulkLeads.slice(i, i + CHUNK);
-            slice.forEach(item => {
-              const ref = doc(collection(db, "dsa_leads"));
-              batch.set(ref, { ...item, updatedAt: serverTimestamp() });
-            });
-            await batch.commit();
-            progressEl.textContent = `Uploaded ${Math.min(i + CHUNK, pendingBulkLeads.length)} / ${pendingBulkLeads.length} leads...`;
-          }
-        } else {
-          const stamped = pendingBulkLeads.map((item, idx) => ({ id: "loc-" + Date.now() + "-" + idx, ...item }));
-          leads = [...stamped, ...leads];
-          persistLocal();
-        }
-        progressEl.textContent = `Done! ${pendingBulkLeads.length} new leads synced to Calls tab.`;
-        pendingBulkLeads = [];
-        document.getElementById("bulkFileInput").value = "";
-        document.getElementById("bulkPreviewBox").classList.add("hidden");
-      } catch (err) {
-        console.error(err);
-        progressEl.textContent = "Upload failed — check Firestore rules or internet connection.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Upload New Leads to Cloud";
-      }
-    };
-
-    // ==================== NAVIGATION ====================
-    window.switchTab = function(tab) {
-      ["calls", "emi", "guide", "report"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        const nav = document.getElementById("nav-" + t);
-        nav.className = t === tab ? "tab-active py-2.5 text-xs font-bold" : "py-2.5 text-xs font-bold text-slate-600";
-      });
-    };
-
-    calculateEMI();
-  </script>
-
+  <script type="module" src="./js/app.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
   </script>
 </body>
